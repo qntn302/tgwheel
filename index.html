@@ -1991,17 +1991,6 @@
                 fullAccessCooldown: userData.fullAccessCooldown,
                 hasWonFullAccess: userData.hasWonFullAccess
             }));
-            
-            // Отправляем данные о призе на сервер
-            if (typeof Telegram !== 'undefined' && Telegram.WebApp && Telegram.WebApp.sendData) {
-                try {
-                    Telegram.WebApp.sendData(JSON.stringify({
-                        action: "wheel_prize",
-                        prize: { type: currentPrize.type, value: currentPrize.value, name: currentPrize.name },
-                        language: currentLang
-                    }));
-                } catch (e) {}
-            }
         }
         
         function copyPromoCode() {
