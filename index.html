@@ -1331,7 +1331,7 @@
             <div class="roulette-track" id="rouletteTrack"></div>
         </div>
         
-        <button class="spin-btn" id="spinBtn" onclick="spinRoulette()"><span>Spin the wheel</span></button>
+        <button class="spin-btn" id="spinBtn" onclick="spinRoulette()"><span>Spin</span></button>
         
         <div class="result" id="result">
             <div class="prize-header">
@@ -1486,7 +1486,7 @@
         // ==================== ПЕРЕВОДЫ ====================
         const translations = {
             ru: {
-                title: "Wheel of Drops", subtitle: "Крути колесо и смотри что выпадет сегодня", spinBtn: "Крутить колесо",
+                title: "Wheel of Drops", subtitle: "Крути колесо и смотри что выпадет сегодня", spinBtn: "Spin",
                 dropPaceLow: "Low", dropPaceStable: "Stable", dropPaceHigh: "High", dropPacePeak: "Peak",
                 dropPaceInfo: "Drop Pace отражает твою активность\n\nБудь последовательным, чтобы увеличить шансы\n\nРедкие награды сбрасывают темп",
                 prizesTitle: "Что можно выиграть",
@@ -1506,7 +1506,7 @@
                 ]
             },
             en: {
-                title: "Wheel of Drops", subtitle: "Spin the wheel and see what drops today", spinBtn: "Spin the wheel",
+                title: "Wheel of Drops", subtitle: "Spin the wheel and see what drops today", spinBtn: "Spin",
                 dropPaceLow: "Low", dropPaceStable: "Stable", dropPaceHigh: "High", dropPacePeak: "Peak",
                 dropPaceInfo: "Drop Pace reflects your activity\n\nStay consistent to increase your chances\n\nRare rewards reset the pace",
                 prizesTitle: "What you can unlock",
@@ -1755,7 +1755,63 @@
         }
         
         // ==================== СПИН РУЛЕТКИ ====================
-        function spinRoulette() {
+                const WHEEL_ADMIN_ID = 0;
+        const WHEEL_COOLDOWN_MS = 24 * 60 * 60 * 1000;
+
+        async function reserveWheelSpin() {
+            const webApp = window.Telegram?.WebApp;
+            const userId = webApp?.initDataUnsafe?.user?.id;
+            if (userId && userId === WHEEL_ADMIN_ID) return true;
+
+            const inTelegram = Boolean(webApp?.initData || userId);
+            const key = "wheel_last_spin_v1";
+            const cloud = webApp?.CloudStorage;
+            const ru = currentLang === "ru";
+
+            try {
+                if (inTelegram && !cloud) throw new Error("CloudStorage unavailable");
+
+                const last = inTelegram
+                    ? await new Promise((resolve, reject) => {
+                        cloud.getItem(key, (error, value) => {
+                            if (error) reject(error);
+                            else resolve(value);
+                        });
+                    })
+                    : localStorage.getItem(key);
+
+                const now = Date.now();
+                const remaining = Number(last || 0) + WHEEL_COOLDOWN_MS - now;
+                if (remaining > 0) {
+                    const minutes = Math.ceil(remaining / 60000);
+                    alert(ru
+                        ? `Следующий спин через ${minutes} мин.`
+                        : `Next spin in ${minutes} min.`);
+                    return false;
+                }
+
+                if (inTelegram) {
+                    await new Promise((resolve, reject) => {
+                        cloud.setItem(key, String(now), (error, saved) => {
+                            if (error || !saved) reject(error || new Error("Spin was not saved"));
+                            else resolve();
+                        });
+                    });
+                } else {
+                    localStorage.setItem(key, String(now));
+                }
+
+                return true;
+            } catch (error) {
+                console.error("Wheel cooldown:", error);
+                alert(ru
+                    ? "Не удалось проверить лимит. Попробуйте ещё раз."
+                    : "Could not check the spin limit. Try again.");
+                return false;
+            }
+        }
+
+        async function spinRoulette() {
             try {
                 if (isSpinning) return;
                 isSpinning = true;
@@ -1796,6 +1852,11 @@
                     return;
                 }
                 
+                                if (!(await reserveWheelSpin())) {
+                    isSpinning = false;
+                    spinBtn.disabled = false;
+                    return;
+                }
                 const prizeIndex = prizesConfig.indexOf(selectedPrize);
                 
                 // Сохраняем приз
