@@ -1427,68 +1427,11 @@
         let currentTargetCellIndex = null; // Индекс ячейки для корректного позиционирования
         let resizeObserver = null;
         
-        // ==================== ВЕРОЯТНОСТИ ====================
-        function getWheelProbabilities(drop_pace) {
-            if (drop_pace >= 0 && drop_pace <= 2) {
-                return { "empty": 65, "content": 20, "discount_10": 6, "discount_15": 3, "discount_20": 1, "access_7": 3, "access_30": 2 };
-            } else if (drop_pace >= 3 && drop_pace <= 8) {
-                return { "empty": 50, "content": 30, "discount_10": 8, "discount_15": 5, "discount_20": 2, "access_7": 3, "access_30": 2 };
-            } else {
-                return { "empty": 30, "content": 40, "discount_10": 10, "discount_15": 7, "discount_20": 3, "access_7": 6, "access_30": 4 };
-            }
-        }
-        
-        // ==================== ВЫБОР ПРИЗА ====================
-        function selectWheelPrize(drop_pace, has_won_full_access = false, full_access_cooldown = null) {
-            if (drop_pace === 0) drop_pace = 5;
-            
-            const probs = getWheelProbabilities(drop_pace);
-            
-            // Проверяем кулдаун на full access
-            if (has_won_full_access && full_access_cooldown) {
-                const cooldownEnd = new Date(full_access_cooldown);
-                if (new Date() < cooldownEnd) {
-                    probs["access_7"] = 0;
-                    probs["access_30"] = 0;
-                }
-            }
-            
-            const randomValue = Math.random() * 100;
-            let cumulative = 0;
-            const prizeOrder = ["empty", "content", "discount_10", "discount_15", "discount_20", "access_7", "access_30"];
-            
-            for (const prizeType of prizeOrder) {
-                if (!(prizeType in probs)) continue;
-                const prob = probs[prizeType];
-                if (prob <= 0) continue;
-                
-                cumulative += prob;
-                if (randomValue <= cumulative) {
-                    if (prizeType.startsWith('discount_')) {
-                        return { type: "discount", value: prizeType.split('_')[1] };
-                    } else if (prizeType.startsWith('access_')) {
-                        return { type: "access", value: prizeType.split('_')[1] };
-                    } else if (prizeType === 'content') {
-                        const contentPrizes = prizesConfig.filter(p => p.type === "content");
-                        if (contentPrizes.length > 0) {
-                            const selected = contentPrizes[Math.floor(Math.random() * contentPrizes.length)];
-                            return { type: "content", value: selected.value || contentPrizes[0].value };
-                        }
-                    } else {
-                        return { type: prizeType, value: null };
-                    }
-                }
-            }
-            
-            return { type: "empty", value: null };
-        }
-        
-        // ==================== ПЕРЕВОДЫ ====================
         const translations = {
             ru: {
                 title: "Wheel of Drops", subtitle: "Крути колесо и смотри что выпадет сегодня", spinBtn: "Spin",
                 dropPaceLow: "Low", dropPaceStable: "Stable", dropPaceHigh: "High", dropPacePeak: "Peak",
-                dropPaceInfo: "Drop Pace отражает твою активность\n\nБудь последовательным, чтобы увеличить шансы\n\nРедкие награды сбрасывают темп",
+                dropPaceInfo: "Команда /wheel или успешный спин засчитывают день.\n\nСерия повышает Drop Pace. Пропуски и выигрыши снижают его.",
                 prizesTitle: "Что можно выиграть",
                 prizesList: [
                     "Мои эксклюзивные лупы, MIDI, FLP",
@@ -1508,7 +1451,7 @@
             en: {
                 title: "Wheel of Drops", subtitle: "Spin the wheel and see what drops today", spinBtn: "Spin",
                 dropPaceLow: "Low", dropPaceStable: "Stable", dropPaceHigh: "High", dropPacePeak: "Peak",
-                dropPaceInfo: "Drop Pace reflects your activity\n\nStay consistent to increase your chances\n\nRare rewards reset the pace",
+                dropPaceInfo: "Using /wheel or completing a spin marks the day as active.\n\nStreaks raise Drop Pace. Missed days and wins lower it.",
                 prizesTitle: "What you can unlock",
                 prizesList: [
                     "My exclusive loops, midi, flps",
@@ -1689,7 +1632,7 @@
             const statusEl = document.getElementById('dropPaceStatus');
             const textEl = document.getElementById('dropPaceText');
             const arrowEl = document.getElementById('dropPaceArrow');
-            const pace = userData.dropPace || 5;
+            const pace = userData.dropPace ?? 5;
             
             let levelText = '';
             statusEl.className = 'drop-pace-status';
@@ -1737,7 +1680,7 @@
                 try {
                     const parsed = JSON.parse(cached);
                     userData = {
-                        dropPace: parsed.dropPace || 5,
+                        dropPace: parsed.dropPace ?? 5,
                         lastSpinTime: parsed.lastSpinTime ? new Date(parsed.lastSpinTime).getTime() : null,
                         fullAccessCooldown: parsed.fullAccessCooldown,
                         hasWonFullAccess: parsed.hasWonFullAccess || false
@@ -1757,7 +1700,6 @@
         // ==================== СПИН РУЛЕТКИ ====================
         // Set the public HTTPS API URL when deploying this page to GitHub Pages.
         const WHEEL_API_URL = "https://produce-much-auction.ngrok-free.dev/api/wheel/spin";
-        const WHEEL_COOLDOWN_MS = 24 * 60 * 60 * 1000;
 
         function formatSpinWait(remainingSeconds) {
             const totalMinutes = Math.ceil(remainingSeconds / 60);
@@ -1797,73 +1739,45 @@
             }
         }
 
-        function reserveDemoSpin() {
-            const key = "wheel_last_spin_v1";
-            const now = Date.now();
-            const last = Number(window.localStorage.getItem(key)) || 0;
-            const remaining = Math.max(0, (last + WHEEL_COOLDOWN_MS - now) / 1000);
-            if (!remaining) window.localStorage.setItem(key, String(now));
-            return remaining;
-        }
-
         async function reserveWheelSpin() {
             const webApp = window.Telegram?.WebApp;
-            const inTelegram = Boolean(webApp?.initData ||
-                (webApp?.platform && webApp.platform !== "unknown"));
             const ru = currentLang === "ru";
+            if (!webApp?.initData) {
+                alert(ru ? "Открой колесо в Telegram." : "Open the wheel in Telegram.");
+                return null;
+            }
+
             const apiUrl = WHEEL_API_URL || (window.location.hostname === "qntn302.github.io"
                 ? "" : "/api/wheel/spin");
-
             try {
-                let remaining;
-                let reservation;
-                if (inTelegram) {
-                    if (!webApp.initData) {
-                        alert(ru ? "Открой колесо заново в Telegram." : "Reopen the wheel in Telegram.");
-                        return null;
-                    }
-                    if (!apiUrl) throw new Error("Spin API URL has not been configured");
-                    pendingSpinId ??= Array.from(crypto.getRandomValues(new Uint8Array(16)),
-                        byte => byte.toString(16).padStart(2, "0")).join("");
-                    const requestId = pendingSpinId;
-                    const result = await sendWheelRequest(webApp, apiUrl, {requestId, language: currentLang});
-                    if (result === null) {
-                        alert(ru ? "Открой колесо заново в Telegram." : "Reopen the wheel in Telegram.");
-                        return null;
-                    }
-                    remaining = result.remainingSeconds;
-                    if (!Number.isInteger(remaining) || remaining < 0 || (!remaining && !result.prize)) {
-                        throw new Error("Invalid spin response");
-                    }
-                    pendingSpinId = null;
-                    if (!remaining) {
-                        if (Number.isInteger(result.dropPace)) {
-                            userData.dropPace = result.dropPace;
-                            updateDropPaceDisplay();
-                        }
-                        reservation = {
-                            prize: result.prize,
-                            reveal: () => sendWheelRequest(webApp, apiUrl, {action: "reveal", requestId})
-                                .catch(error => console.warn("Spin reveal:", error))
-                        };
-                    }
-                } else {
-                    remaining = reserveDemoSpin();
-                    if (!remaining) {
-                        reservation = {prize: selectWheelPrize(
-                            userData.dropPace || 5, userData.hasWonFullAccess, userData.fullAccessCooldown
-                        )};
-                    }
-                }
-
-                if (remaining > 0) {
-                    const wait = formatSpinWait(remaining);
-                    alert(ru
-                        ? `Следующий спин через ${wait}.`
-                        : `Next spin in ${wait}.`);
+                if (!apiUrl) throw new Error("Spin API URL has not been configured");
+                pendingSpinId ??= Array.from(crypto.getRandomValues(new Uint8Array(16)),
+                    byte => byte.toString(16).padStart(2, "0")).join("");
+                const requestId = pendingSpinId;
+                const result = await sendWheelRequest(webApp, apiUrl, {requestId, language: currentLang});
+                if (result === null) {
+                    alert(ru ? "Открой колесо заново в Telegram." : "Reopen the wheel in Telegram.");
                     return null;
                 }
-                return reservation;
+                const remaining = result.remainingSeconds;
+                if (!Number.isInteger(remaining) || remaining < 0 || (!remaining && !result.prize)) {
+                    throw new Error("Invalid spin response");
+                }
+                pendingSpinId = null;
+                if (remaining > 0) {
+                    const wait = formatSpinWait(remaining);
+                    alert(ru ? `Следующий спин через ${wait}.` : `Next spin in ${wait}.`);
+                    return null;
+                }
+                if (Number.isInteger(result.dropPace)) {
+                    userData.dropPace = result.dropPace;
+                    updateDropPaceDisplay();
+                }
+                return {
+                    prize: result.prize,
+                    reveal: () => sendWheelRequest(webApp, apiUrl, {action: "reveal", requestId})
+                        .catch(error => console.warn("Spin reveal:", error))
+                };
             } catch (error) {
                 console.error("Wheel cooldown:", error);
                 alert(ru
