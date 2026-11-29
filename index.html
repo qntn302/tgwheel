@@ -1775,7 +1775,7 @@
 
         function readCloudSpin(webApp, key) {
             return new Promise((resolve, reject) => {
-                const timeout = setTimeout(() => reject(new Error("CloudStorage read timed out")), 3000);
+                const timeout = setTimeout(() => reject(new Error("CloudStorage read timed out")), 1500);
                 try {
                     webApp.CloudStorage.getItem(key, (error, value) => {
                         clearTimeout(timeout);
@@ -1791,7 +1791,7 @@
 
         function saveCloudSpin(webApp, key, timestamp) {
             return new Promise((resolve, reject) => {
-                const timeout = setTimeout(() => reject(new Error("CloudStorage write timed out")), 3000);
+                const timeout = setTimeout(() => reject(new Error("CloudStorage write timed out")), 1500);
                 try {
                     webApp.CloudStorage.setItem(key, String(timestamp), (error, saved) => {
                         clearTimeout(timeout);
@@ -1803,6 +1803,54 @@
                     reject(error);
                 }
             });
+        }
+
+        function spinTimestamp(value, now = Date.now()) {
+            const timestamp = Number(value);
+            return Number.isSafeInteger(timestamp) && timestamp > 0 && timestamp <= now ? timestamp : 0;
+        }
+
+        function loadLocalSpin(key) {
+            try {
+                return spinTimestamp(window.localStorage.getItem(key));
+            } catch {
+                return 0;
+            }
+        }
+
+        function saveLocalSpin(key, timestamp) {
+            try {
+                window.localStorage.setItem(key, String(timestamp));
+                return true;
+            } catch {
+                return false;
+            }
+        }
+
+        function telegramSpinKey(webApp, key) {
+            const userId = webApp.initDataUnsafe?.user?.id;
+            return userId ? `${key}:${userId}` : `${key}:telegram`;
+        }
+
+        async function reserveStaticTelegramSpin(webApp, key) {
+            const localKey = telegramSpinKey(webApp, key);
+            const cloudSpin = await readCloudSpin(webApp, key).catch(() => 0);
+            const now = Date.now();
+            const last = Math.max(spinTimestamp(cloudSpin, now), loadLocalSpin(localKey));
+            const remaining = Math.max(0, (last + WHEEL_COOLDOWN_MS - now) / 1000);
+
+            if (remaining) {
+                saveLocalSpin(localKey, last);
+                return remaining;
+            }
+
+            const savedLocally = saveLocalSpin(localKey, now);
+            try {
+                await saveCloudSpin(webApp, key, now);
+            } catch (error) {
+                if (!savedLocally) throw error;
+            }
+            return 0;
         }
 
         let previousSpinRequest;
@@ -1817,13 +1865,17 @@
             try {
                 let remaining;
                 if (webApp?.initData && apiUrl) {
-                    previousSpinRequest ??= readCloudSpin(webApp, key).catch(() => null);
+                    previousSpinRequest ??= readCloudSpin(webApp, key)
+                        .then(spin => spinTimestamp(spin), () => 0);
+                    const previousSpinMs = Math.max(
+                        await previousSpinRequest, loadLocalSpin(telegramSpinKey(webApp, key))
+                    );
                     const response = await fetch(apiUrl, {
                         method: "POST",
                         headers: {"Content-Type": "application/json"},
                         body: JSON.stringify({
                             initData: webApp.initData,
-                            previousSpinMs: await previousSpinRequest
+                            previousSpinMs
                         })
                     });
                     if (response.status === 401) {
@@ -1834,15 +1886,11 @@
                     ({remainingSeconds: remaining} = await response.json());
                     if (!Number.isInteger(remaining) || remaining < 0) throw new Error("Invalid spin response");
                 } else if (webApp?.initData) {
-                    const last = await readCloudSpin(webApp, key);
-                    const now = Date.now();
-                    remaining = Math.max(0, (last + WHEEL_COOLDOWN_MS - now) / 1000);
-                    if (!remaining) await saveCloudSpin(webApp, key, now);
+                    remaining = await reserveStaticTelegramSpin(webApp, key);
                 } else {
                     const now = Date.now();
-                    const last = Number(localStorage.getItem(key) || 0);
-                    remaining = Math.max(0, (last + WHEEL_COOLDOWN_MS - now) / 1000);
-                    if (!remaining) localStorage.setItem(key, String(now));
+                    remaining = Math.max(0, (loadLocalSpin(key) + WHEEL_COOLDOWN_MS - now) / 1000);
+                    if (!remaining && !saveLocalSpin(key, now)) throw new Error("Local storage unavailable");
                 }
 
                 if (remaining > 0) {
@@ -1855,9 +1903,15 @@
                 return true;
             } catch (error) {
                 console.error("Wheel cooldown:", error);
-                alert(ru
-                    ? "Не удалось проверить лимит. Попробуйте ещё раз."
-                    : "Could not check the spin limit. Try again.");
+                if (webApp?.initData && apiUrl) {
+                    alert(ru
+                        ? "Сервер спинов недоступен. Попробуй позже."
+                        : "The spin server is unavailable. Try again later.");
+                } else {
+                    alert(ru
+                        ? "Telegram не смог сохранить таймер. Попробуй открыть бота в другом клиенте."
+                        : "The spin timer could not be saved. Try opening the bot in another Telegram client.");
+                }
                 return false;
             }
         }
