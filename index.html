@@ -1755,52 +1755,79 @@
         }
         
         // ==================== СПИН РУЛЕТКИ ====================
-                const WHEEL_ADMIN_ID = 0;
+        // Set the public HTTPS API URL when deploying this page to GitHub Pages.
+        const WHEEL_API_URL = "";
         const WHEEL_COOLDOWN_MS = 24 * 60 * 60 * 1000;
+
+        function formatSpinWait(remainingSeconds) {
+            const totalMinutes = Math.ceil(remainingSeconds / 60);
+            const hours = Math.floor(totalMinutes / 60);
+            const minutes = totalMinutes % 60;
+            const ru = currentLang === "ru";
+            const plural = new Intl.PluralRules(ru ? "ru" : "en");
+            const hourWords = ru ? {one: "час", few: "часа", many: "часов"} : {one: "hour", other: "hours"};
+            const minuteWords = ru ? {one: "минуту", few: "минуты", many: "минут"} : {one: "minute", other: "minutes"};
+            const parts = [];
+            if (hours) parts.push(`${hours} ${hourWords[plural.select(hours)]}`);
+            if (minutes || !hours) parts.push(`${minutes} ${minuteWords[plural.select(minutes)]}`);
+            return parts.join(" ");
+        }
+
+        function readPreviousSpin(webApp, key) {
+            return new Promise(resolve => {
+                const timeout = setTimeout(() => resolve(null), 1000);
+                try {
+                    webApp.CloudStorage.getItem(key, (error, value) => {
+                        clearTimeout(timeout);
+                        resolve(error ? null : Number(value) || null);
+                    });
+                } catch {
+                    clearTimeout(timeout);
+                    resolve(null);
+                }
+            });
+        }
+
+        let previousSpinRequest;
 
         async function reserveWheelSpin() {
             const webApp = window.Telegram?.WebApp;
-            const userId = webApp?.initDataUnsafe?.user?.id;
-            if (userId && userId === WHEEL_ADMIN_ID) return true;
-
-            const inTelegram = Boolean(webApp?.initData || userId);
             const key = "wheel_last_spin_v1";
-            const cloud = webApp?.CloudStorage;
             const ru = currentLang === "ru";
 
             try {
-                if (inTelegram && !cloud) throw new Error("CloudStorage unavailable");
+                let remaining;
+                if (webApp?.initData) {
+                    previousSpinRequest ??= readPreviousSpin(webApp, key);
+                    const response = await fetch(WHEEL_API_URL || "/api/wheel/spin", {
+                        method: "POST",
+                        headers: {"Content-Type": "application/json"},
+                        body: JSON.stringify({
+                            initData: webApp.initData,
+                            previousSpinMs: await previousSpinRequest
+                        })
+                    });
+                    if (response.status === 401) {
+                        alert(ru ? "Открой колесо заново в Telegram." : "Reopen the wheel in Telegram.");
+                        return false;
+                    }
+                    if (!response.ok) throw new Error("Spin service unavailable");
+                    ({remainingSeconds: remaining} = await response.json());
+                    if (!Number.isInteger(remaining) || remaining < 0) throw new Error("Invalid spin response");
+                } else {
+                    const now = Date.now();
+                    const last = Number(localStorage.getItem(key) || 0);
+                    remaining = Math.max(0, (last + WHEEL_COOLDOWN_MS - now) / 1000);
+                    if (!remaining) localStorage.setItem(key, String(now));
+                }
 
-                const last = inTelegram
-                    ? await new Promise((resolve, reject) => {
-                        cloud.getItem(key, (error, value) => {
-                            if (error) reject(error);
-                            else resolve(value);
-                        });
-                    })
-                    : localStorage.getItem(key);
-
-                const now = Date.now();
-                const remaining = Number(last || 0) + WHEEL_COOLDOWN_MS - now;
                 if (remaining > 0) {
-                    const minutes = Math.ceil(remaining / 60000);
+                    const wait = formatSpinWait(remaining);
                     alert(ru
-                        ? `Следующий спин через ${minutes} мин.`
-                        : `Next spin in ${minutes} min.`);
+                        ? `Следующий спин через ${wait}.`
+                        : `Next spin in ${wait}.`);
                     return false;
                 }
-
-                if (inTelegram) {
-                    await new Promise((resolve, reject) => {
-                        cloud.setItem(key, String(now), (error, saved) => {
-                            if (error || !saved) reject(error || new Error("Spin was not saved"));
-                            else resolve();
-                        });
-                    });
-                } else {
-                    localStorage.setItem(key, String(now));
-                }
-
                 return true;
             } catch (error) {
                 console.error("Wheel cooldown:", error);
@@ -1852,7 +1879,7 @@
                     return;
                 }
                 
-                                if (!(await reserveWheelSpin())) {
+                if (!(await reserveWheelSpin())) {
                     isSpinning = false;
                     spinBtn.disabled = false;
                     return;
