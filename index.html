@@ -1773,7 +1773,9 @@
             return parts.join(" ");
         }
 
-        async function reserveServerSpin(webApp, apiUrl) {
+        let pendingSpinId = null;
+
+        async function sendWheelRequest(webApp, apiUrl, payload) {
             const headers = {"Content-Type": "application/json"};
             if (/\.ngrok-free\.(dev|app)$/.test(new URL(apiUrl, window.location.href).hostname)) {
                 headers["ngrok-skip-browser-warning"] = "1";
@@ -1784,16 +1786,12 @@
                 const response = await fetch(apiUrl, {
                     method: "POST",
                     headers,
-                    body: JSON.stringify({initData: webApp.initData}),
+                    body: JSON.stringify({initData: webApp.initData, ...payload}),
                     signal: controller.signal,
                 });
                 if (response.status === 401) return null;
                 if (!response.ok) throw new Error("Spin service unavailable");
-                const {remainingSeconds} = await response.json();
-                if (!Number.isInteger(remainingSeconds) || remainingSeconds < 0) {
-                    throw new Error("Invalid spin response");
-                }
-                return remainingSeconds;
+                return response.status === 204 ? {} : await response.json();
             } finally {
                 clearTimeout(timeout);
             }
@@ -1818,19 +1816,44 @@
 
             try {
                 let remaining;
+                let reservation;
                 if (inTelegram) {
                     if (!webApp.initData) {
                         alert(ru ? "Открой колесо заново в Telegram." : "Reopen the wheel in Telegram.");
-                        return false;
+                        return null;
                     }
                     if (!apiUrl) throw new Error("Spin API URL has not been configured");
-                    remaining = await reserveServerSpin(webApp, apiUrl);
-                    if (remaining === null) {
+                    pendingSpinId ??= Array.from(crypto.getRandomValues(new Uint8Array(16)),
+                        byte => byte.toString(16).padStart(2, "0")).join("");
+                    const requestId = pendingSpinId;
+                    const result = await sendWheelRequest(webApp, apiUrl, {requestId, language: currentLang});
+                    if (result === null) {
                         alert(ru ? "Открой колесо заново в Telegram." : "Reopen the wheel in Telegram.");
-                        return false;
+                        return null;
+                    }
+                    remaining = result.remainingSeconds;
+                    if (!Number.isInteger(remaining) || remaining < 0 || (!remaining && !result.prize)) {
+                        throw new Error("Invalid spin response");
+                    }
+                    pendingSpinId = null;
+                    if (!remaining) {
+                        if (Number.isInteger(result.dropPace)) {
+                            userData.dropPace = result.dropPace;
+                            updateDropPaceDisplay();
+                        }
+                        reservation = {
+                            prize: result.prize,
+                            reveal: () => sendWheelRequest(webApp, apiUrl, {action: "reveal", requestId})
+                                .catch(error => console.warn("Spin reveal:", error))
+                        };
                     }
                 } else {
                     remaining = reserveDemoSpin();
+                    if (!remaining) {
+                        reservation = {prize: selectWheelPrize(
+                            userData.dropPace || 5, userData.hasWonFullAccess, userData.fullAccessCooldown
+                        )};
+                    }
                 }
 
                 if (remaining > 0) {
@@ -1838,15 +1861,15 @@
                     alert(ru
                         ? `Следующий спин через ${wait}.`
                         : `Next spin in ${wait}.`);
-                    return false;
+                    return null;
                 }
-                return true;
+                return reservation;
             } catch (error) {
                 console.error("Wheel cooldown:", error);
                 alert(ru
                     ? "Сервер спинов недоступен. Попробуй позже."
                     : "The spin server is unavailable. Try again later.");
-                return false;
+                return null;
             }
         }
 
@@ -1869,33 +1892,15 @@
                 const resultDiv = document.getElementById("result");
                 if (resultDiv) resultDiv.style.display = "none";
                 
-                // Выбираем приз
-                const dropPace = userData.dropPace || 5;
-                const selectedPrizeData = selectWheelPrize(dropPace, userData.hasWonFullAccess, userData.fullAccessCooldown);
-                
-                // Находим приз в конфигурации
-                let selectedPrize = null;
-                if (selectedPrizeData.type === 'empty') {
-                    selectedPrize = prizesConfig.find(p => p.type === 'empty');
-                } else if (selectedPrizeData.type === 'content') {
-                    selectedPrize = prizesConfig.find(p => p.type === 'content' && p.value === selectedPrizeData.value);
-                } else if (selectedPrizeData.type === 'discount') {
-                    selectedPrize = prizesConfig.find(p => p.type === 'discount' && p.value === selectedPrizeData.value);
-                } else if (selectedPrizeData.type === 'access') {
-                    selectedPrize = prizesConfig.find(p => p.type === 'access' && p.value === selectedPrizeData.value);
-                }
-                
-                if (!selectedPrize) {
+                const reservation = await reserveWheelSpin();
+                if (!reservation) {
                     isSpinning = false;
                     spinBtn.disabled = false;
                     return;
                 }
-                
-                if (!(await reserveWheelSpin())) {
-                    isSpinning = false;
-                    spinBtn.disabled = false;
-                    return;
-                }
+                const selectedPrize = prizesConfig.find(p =>
+                    p.type === reservation.prize.type && p.value === reservation.prize.value);
+                if (!selectedPrize) throw new Error("Unknown prize received");
                 const prizeIndex = prizesConfig.indexOf(selectedPrize);
                 
                 // Сохраняем приз
@@ -1981,6 +1986,7 @@
                                 // Показываем приз
                                 currentPrize = selectedPrizeCopy;
                                 showPrize();
+                                reservation.reveal?.();
                             }
                         }
                         animationFrameId = requestAnimationFrame(trackRoulettePosition);
