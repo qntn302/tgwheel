@@ -1773,17 +1773,34 @@
             return parts.join(" ");
         }
 
-        function readPreviousSpin(webApp, key) {
-            return new Promise(resolve => {
-                const timeout = setTimeout(() => resolve(null), 1000);
+        function readCloudSpin(webApp, key) {
+            return new Promise((resolve, reject) => {
+                const timeout = setTimeout(() => reject(new Error("CloudStorage read timed out")), 3000);
                 try {
                     webApp.CloudStorage.getItem(key, (error, value) => {
                         clearTimeout(timeout);
-                        resolve(error ? null : Number(value) || null);
+                        if (error) reject(error);
+                        else resolve(Number(value) || 0);
                     });
-                } catch {
+                } catch (error) {
                     clearTimeout(timeout);
-                    resolve(null);
+                    reject(error);
+                }
+            });
+        }
+
+        function saveCloudSpin(webApp, key, timestamp) {
+            return new Promise((resolve, reject) => {
+                const timeout = setTimeout(() => reject(new Error("CloudStorage write timed out")), 3000);
+                try {
+                    webApp.CloudStorage.setItem(key, String(timestamp), (error, saved) => {
+                        clearTimeout(timeout);
+                        if (error || !saved) reject(error || new Error("Spin was not saved"));
+                        else resolve();
+                    });
+                } catch (error) {
+                    clearTimeout(timeout);
+                    reject(error);
                 }
             });
         }
@@ -1794,12 +1811,14 @@
             const webApp = window.Telegram?.WebApp;
             const key = "wheel_last_spin_v1";
             const ru = currentLang === "ru";
+            const apiUrl = WHEEL_API_URL || (window.location.hostname === "qntn302.github.io"
+                ? null : "/api/wheel/spin");
 
             try {
                 let remaining;
-                if (webApp?.initData) {
-                    previousSpinRequest ??= readPreviousSpin(webApp, key);
-                    const response = await fetch(WHEEL_API_URL || "/api/wheel/spin", {
+                if (webApp?.initData && apiUrl) {
+                    previousSpinRequest ??= readCloudSpin(webApp, key).catch(() => null);
+                    const response = await fetch(apiUrl, {
                         method: "POST",
                         headers: {"Content-Type": "application/json"},
                         body: JSON.stringify({
@@ -1814,6 +1833,11 @@
                     if (!response.ok) throw new Error("Spin service unavailable");
                     ({remainingSeconds: remaining} = await response.json());
                     if (!Number.isInteger(remaining) || remaining < 0) throw new Error("Invalid spin response");
+                } else if (webApp?.initData) {
+                    const last = await readCloudSpin(webApp, key);
+                    const now = Date.now();
+                    remaining = Math.max(0, (last + WHEEL_COOLDOWN_MS - now) / 1000);
+                    if (!remaining) await saveCloudSpin(webApp, key, now);
                 } else {
                     const now = Date.now();
                     const last = Number(localStorage.getItem(key) || 0);
