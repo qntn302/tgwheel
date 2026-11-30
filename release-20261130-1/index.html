@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wheel of Drops — 301secrets</title>
+<link rel="preload" href="fonts/Inter-V.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="wheel-assets/wheel.css">
+<script>
+if (location.protocol !== 'file:' && !['localhost','127.0.0.1','[::1]'].includes(location.hostname)) {
+    document.write('<script src="https://telegram.org/js/telegram-web-app.js"><\/script>');
+}
+</script>
+<script defer src="wheel-assets/wheel.js"></script>
+</head>
+<body><div class="canvas">
+<div class="arc" aria-hidden="true"></div><div class="cross" aria-hidden="true"></div>
+<header><span class="brand"><b>301</b>secrets</span>
+<nav aria-label="301secrets"><strong aria-current="page">Wheel</strong><span>Content</span><span>Drops</span><span>Community</span></nav>
+<div class="language-switcher"><button class="lang-trigger" aria-expanded="false" aria-controls="languageOptions">EN</button>
+<div id="languageOptions" hidden><button class="lang-btn" data-lang="en">English</button><button class="lang-btn" data-lang="ru">Русский</button></div></div></header>
+<main class="wheel-stage">
+<section class="intro"><div class="eyebrow">Daily Drop <span>—</span> <span id="daily">··</span></div>
+<h1>Wheel<br>of Drops</h1><p id="subtitle">A daily spin for sounds,<br>discounts and private access.</p></section>
+<div class="meta"><div id="pace"><span class="eyebrow">Drop Pace</span><span id="dropPaceStatus"><span id="dropPaceText">···</span></span>
+<button id="paceInfoBtn" aria-controls="paceInfo" aria-expanded="false">?</button><p hidden id="paceInfo"></p></div>
+<div class="period"><i class="clock" aria-hidden="true"></i><span id="wheelPeriod">1 spin / 24 h</span></div></div>
+<div class="reel-row"><button class="prev browse"></button><div class="roulette-container"><div id="rouletteTrack" aria-hidden="true"></div></div><button class="next browse"></button>
+<section id="result" hidden tabindex="-1" aria-labelledby="prizeName"><img id="prizeImage" alt=""><div><small id="prizeRarityBadge"></small><h2 id="prizeName"></h2><p id="prizeDesc"></p><p id="rewardHint"></p><a id="contentLink" href="https://drive.google.com/drive/folders/1NM9wyTcn-cKJp50-crX5GZoSmLojLY6n?usp=sharing" target="_blank" rel="noopener noreferrer"></a></div></section>
+</div>
+<div class="action"><button id="spinBtn" disabled><span id="spinLabel">Spin</span><i aria-hidden="true">→</i></button><p id="actionNote" role="status" hidden></p></div>
+</main>
+<footer><button id="pool"></button><button id="rules"></button></footer>
+</div></body></html>

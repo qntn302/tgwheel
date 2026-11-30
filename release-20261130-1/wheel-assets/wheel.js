@@ -1,0 +1,445 @@
+const prizesConfig = [
+    { type: "empty", value: null, icon: "icon_empty.png", name: "Nothing this time", name_ru: "Пока не сегодня", barColor: "empty", description_ru: "Не расстраивайся, в следующий раз обязательно повезет!", description_en: "Don't worry, next time will be better!" },
+    { type: "content", value: "mini_breakdown", icon: "icon_tutorial.png", name: "Mini breakdown", name_ru: "Мини-разбор", barColor: "content", description_ru: "Твой эксклюзивный мини-разбор уже ждет тебя!", description_en: "Your exclusive mini-breakdown is waiting for you!" },
+    { type: "content", value: "loops_midi", icon: "icon_loops.png", name: "Loops / MIDI / FLP", name_ru: "Лупы / MIDI / FLP", barColor: "content", description_ru: "Эксклюзивные лупы и MIDI файлы для твоего творчества!", description_en: "Exclusive loops and MIDI files for your creativity!" },
+    { type: "content", value: "sound_pack", icon: "icon_soundpacks.png", name: "Sound pack", name_ru: "Звуковой пак", barColor: "content", description_ru: "Набор уникальных звуков и сэмплов для твоих треков!", description_en: "A collection of unique sounds and samples for your tracks!" },
+    { type: "content", value: "old_drop", icon: "icon_exclusive_content.png", name: "Old private drop", name_ru: "Старый приватный дроп", barColor: "content", description_ru: "Редкий контент из архивов 301secrets!", description_en: "Rare content from 301secrets archives!" },
+    { type: "discount", value: "10", icon: "icon_10.png", name: "10% discount", name_ru: "Скидка 10%", barColor: "discount", description_ru: "Скидка 10% на полный доступ к 301secrets!", description_en: "10% discount on full access to 301secrets!" },
+    { type: "discount", value: "15", icon: "icon_15.png", name: "15% discount", name_ru: "Скидка 15%", barColor: "discount", description_ru: "Скидка 15% на полный доступ к 301secrets!", description_en: "15% discount on full access to 301secrets!" },
+    { type: "discount", value: "20", icon: "icon_20.png", name: "20% discount", name_ru: "Скидка 20%", barColor: "discount", description_ru: "Скидка 20% на полный доступ к 301secrets!", description_en: "20% discount on full access to 301secrets!" },
+    { type: "access", value: "7", icon: "icon_key7.png", name: "7 days full access", name_ru: "7 дней доступа", barColor: "access", description_ru: "Поздравляем! Ты выиграл 7 дней полного доступа к 301secrets!", description_en: "Congratulations! You won 7 days of full access to 301secrets!" },
+    { type: "access", value: "30", icon: "icon_key30.png", name: "30 days full access", name_ru: "30 дней доступа", barColor: "access", description_ru: "Поздравляем! Ты выиграл 30 дней полного доступа к 301secrets!", description_en: "Congratulations! You won 30 days of full access to 301secrets!" }
+];
+const translations = {
+    ru: {
+        title: "Wheel of Drops", subtitle: "Крути колесо и смотри что выпадет сегодня", spinBtn: "Spin",
+        dropPaceLow: "Low", dropPaceStable: "Stable", dropPaceHigh: "High", dropPacePeak: "Peak",
+        dropPaceInfo: "Команда /wheel или успешный спин засчитывают день.\n\nСерия повышает Drop Pace. Пропуски и выигрыши снижают его.",
+        prizesTitle: "Что можно выиграть",
+        prizesList: [
+            "Мои эксклюзивные лупы, MIDI, FLP",
+            "Ограниченный контент из 301secrets",
+            "Скидки на полный доступ",
+            "7 или 30 дней полного доступа"
+        ],
+        prizesNote: "Некоторые награды редкие · Есть пустые слоты · Повторный спин через 24 часа",
+        rulesTitle: "Правила",
+        rules: [
+            "Одна попытка в 24 часа",
+            "Срок промокода указывается при выдаче",
+            "Доступ к привату — одноразово",
+            "Файлы приходят в личку от бота"
+        ]
+    },
+    en: {
+        title: "Wheel of Drops", subtitle: "Spin the wheel and see what drops today", spinBtn: "Spin",
+        dropPaceLow: "Low", dropPaceStable: "Stable", dropPaceHigh: "High", dropPacePeak: "Peak",
+        dropPaceInfo: "Using /wheel or completing a spin marks the day as active.\n\nStreaks raise Drop Pace. Missed days and wins lower it.",
+        prizesTitle: "What you can unlock",
+        prizesList: [
+            "Exclusive loops, MIDI and FLPs",
+            "Limited content from 301secrets",
+            "Discounts on full access",
+            "7 or 30 days of full access"
+        ],
+        prizesNote: "Some rewards are rare · There are also empty slots · You can spin again in 24 hours",
+        rulesTitle: "Rules",
+        rules: [
+            "One try every 24 hours",
+            "The promo code expiry is shown when issued",
+            "Private access is one-time",
+            "Files arrive via bot DM"
+        ]
+    }
+};
+const byId = id => document.getElementById(id);
+const track = byId('rouletteTrack');
+const stage = document.querySelector('.wheel-stage');
+const windowOfReel = document.querySelector('.roulette-container');
+const spinBtn = byId('spinBtn');
+const result = byId('result');
+const preview = location.protocol === 'file:'
+    || (['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
+        && new URLSearchParams(location.search).get('preview') === '1');
+const motion = matchMedia('(prefers-reduced-motion: reduce)');
+const startIndex = 12;
+const minTargetIndex = 40;
+const categoryNames = {
+    en: {empty: 'No drop', content: 'Content', discount: 'Discount', access: 'Access'},
+    ru: {empty: 'Без приза', content: 'Контент', discount: 'Скидка', access: 'Доступ'}
+};
+const copy = {
+    en: {
+        subtitle: 'A daily spin for sounds, discounts and private access.',
+        period: '1 spin / 24 h', spin: 'Spin', loading: 'Connecting…', spinning: 'Spinning…',
+        cooldown: 'Next spin in', info: 'About Drop Pace', language: 'Language',
+        missing: 'Open the wheel from the bot in Telegram to spin.',
+        expired: 'Reopen the wheel from the bot to refresh your Telegram session.',
+        error: 'The spin service is unavailable. Try again in a moment.',
+        open: 'Open content', join: 'Join channel', close: 'Close',
+        tryAgain: 'Your next attempt opens in 24 hours.',
+        chat: 'Check your chat with the bot for the result.',
+        preview: 'Local preview', scenario: 'Test scenario',
+        hint: 'Fixed demo outcomes. No spin is registered and no rewards are issued.',
+        refused: 'Cooldown', unavailable: 'Service unavailable', unauthorized: 'Expired session',
+        realistic: 'Cards show possible drops. Their order and size do not indicate odds.',
+        demoAction: 'This action is shown for preview. Rewards are issued in Telegram.'
+    },
+    ru: {
+        subtitle: 'В дропе — звуки, скидки и доступ в приват.',
+        period: '1 спин / 24 ч', spin: 'Крутить', loading: 'Подключение…', spinning: 'Колесо крутится…',
+        cooldown: 'Следующий спин через', info: 'О Drop Pace', language: 'Язык',
+        missing: 'Открой колесо через бота в Telegram, чтобы запустить спин.',
+        expired: 'Открой колесо через бота заново, чтобы обновить сессию Telegram.',
+        error: 'Сервис спинов недоступен. Попробуй чуть позже.',
+        open: 'Открыть контент', join: 'Вступить', close: 'Закрыть',
+        tryAgain: 'Следующая попытка через 24 часа.',
+        chat: 'Проверь результат в чате с ботом.',
+        preview: 'Локальный просмотр', scenario: 'Сценарий',
+        hint: 'В демо результат задан заранее. Спины не регистрируются, призы не выдаются.',
+        refused: 'Таймер', unavailable: 'Сервис недоступен', unauthorized: 'Сессия истекла',
+        realistic: 'Карточки показывают возможные призы. Их порядок и размер не отражают шансы.',
+        demoAction: 'Здесь можно посмотреть действие. Призы выдаются в Telegram.'
+    }
+};
+let currentLang = 'en';
+let dropPace = 5;
+
+let tickSound, spinStartSound, winSound;
+let state = 'idle';
+let feedback = '';
+let currentPrize = null;
+let centeredIndex = startIndex;
+let cooldownEnd = 0;
+let cooldownTimer = null;
+
+let pendingSpinId = null;
+
+function localText(prize) {
+    return currentLang === 'ru' ? prize.name_ru : prize.name;
+}
+function renderCells() {
+    const fragment = document.createDocumentFragment();
+    for (let index = 0; index < 53; index++) {
+        const prize = prizesConfig[index % prizesConfig.length];
+        const cell = document.createElement('div');
+        cell.className = 'roulette-cell';
+        cell.dataset.kind = prize.type;
+        cell.dataset.value = prize.value || prize.type;
+        const image = new Image(105, 105);
+        image.alt = '';
+        image.decoding = 'async';
+        image.src = 'wheel-assets/' + prize.icon;
+        const category = document.createElement('span');
+        category.className = 'roulette-cell-kind';
+        const name = document.createElement('span');
+        name.className = 'roulette-cell-name';
+        cell.append(image, category, name);
+        fragment.append(cell);
+    }
+    track.append(fragment);
+}
+function syncPosition(index) {
+    const first = track.children[0].getBoundingClientRect();
+    const second = track.children[1].getBoundingClientRect();
+    const step = second.left - first.left;
+    return (windowOfReel.getBoundingClientRect().width - first.width) / 2 - index * step;
+}
+function translate(position) {
+    return 'translate3d(' + position + 'px,0,0)';
+}
+function center(index, landed = false) {
+    track.children[centeredIndex]?.classList.remove('is-centered', 'is-landed');
+    centeredIndex = index;
+    track.children[index].classList.add('is-centered');
+    track.children[index].classList.toggle('is-landed', landed);
+    track.style.transform = translate(syncPosition(index));
+}
+function renderPace() {
+    const pace = dropPace;
+    const level = pace >= 0 && pace <= 2 ? 'low' : pace >= 3 && pace <= 8 ? 'stable' : 'peak';
+    const status = byId('dropPaceStatus');
+    status.className = 'drop-pace-status ' + level;
+    byId('dropPaceText').textContent = translations[currentLang]['dropPace' + level[0].toUpperCase() + level.slice(1)];
+
+}
+function setPace(pace) {
+    if (!Number.isInteger(pace)) return;
+    dropPace = pace;
+    renderPace();
+}
+const languageTrigger = document.querySelector('.lang-trigger');
+const options = byId('languageOptions');
+function toggleLanguages(open) {
+    options.hidden = !open;
+    languageTrigger.setAttribute('aria-expanded', String(open));
+    if (open) options.querySelector('.lang-btn:not(.active)').focus();
+}
+languageTrigger.onclick = () => toggleLanguages(options.hidden);
+options.addEventListener('click', () => { toggleLanguages(false); languageTrigger.focus(); });
+document.addEventListener('click', event => {
+    if (!event.target.closest('.language-switcher')) toggleLanguages(false);
+});
+document.querySelector('.language-switcher').addEventListener('focusout', event => {
+    if (!event.currentTarget.contains(event.relatedTarget)) toggleLanguages(false);
+});
+document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !options.hidden) { toggleLanguages(false); languageTrigger.focus(); }
+});
+function initSounds() {
+    tickSound = new Audio('wheel-assets/tick.mp3');
+    tickSound.volume = .3;
+    spinStartSound = new Audio('wheel-assets/spin_start.mp3');
+    spinStartSound.volume = .5;
+    winSound = new Audio('wheel-assets/win.mp3');
+    winSound.volume = .6;
+}
+function playSound(audio) {
+    audio.currentTime = 0;
+    audio.play().catch(() => {});
+}
+
+const WHEEL_API_URL = location.hostname === 'qntn302.github.io' ? "https://produce-much-auction.ngrok-free.dev/api/wheel/spin" : "/api/wheel/spin";
+async function sendWheelRequest(webApp, apiUrl, payload) {
+    const headers = {"Content-Type": "application/json"};
+    if (/\.ngrok-free\.(dev|app)$/.test(new URL(apiUrl, window.location.href).hostname)) {
+        headers["ngrok-skip-browser-warning"] = "1";
+    }
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8000);
+    try {
+        const response = await fetch(apiUrl, {
+            method: "POST",
+            headers,
+            body: JSON.stringify({initData: webApp.initData, ...payload}),
+            signal: controller.signal,
+        });
+        if (response.status === 401) return null;
+        if (!response.ok) throw new Error("Spin service unavailable");
+        return response.status === 204 ? {} : await response.json();
+    } finally {
+        clearTimeout(timeout);
+    }
+}
+
+async function reserveWheelSpin() {
+    const webApp = window.Telegram?.WebApp;
+    if (!webApp?.initData) {
+        feedback = 'missing';
+        return null;
+    }
+    const apiUrl = WHEEL_API_URL;
+    pendingSpinId ??= Array.from(crypto.getRandomValues(new Uint8Array(16)),
+        byte => byte.toString(16).padStart(2, '0')).join('');
+    const requestId = pendingSpinId;
+    const response = await sendWheelRequest(webApp, apiUrl, {requestId, language: currentLang});
+    if (response === null) {
+        feedback = 'expired';
+        return null;
+    }
+    const remaining = response.remainingSeconds;
+    if (!Number.isInteger(remaining) || remaining < 0 || (!remaining && !response.prize)) {
+        throw new Error('Invalid spin response');
+    }
+    setDaily(response.dailyDrop);
+    pendingSpinId = null;
+    if (remaining > 0) {
+        showCooldown(remaining);
+        return null;
+    }
+    showCooldown(response.cooldownSeconds);
+    setPace(response.dropPace);
+    return {
+        prize: response.prize,
+        reveal: () => sendWheelRequest(webApp, apiUrl, {action: 'reveal', requestId})
+            .catch(error => console.warn('Spin reveal:', error))
+    };
+}
+const rollDuration = 5500;
+document.body.style.setProperty("--roll-duration", rollDuration + "ms");
+async function rollTo(target) {
+    if (motion.matches) {
+        center(target, true);
+        return;
+    }
+    playSound(spinStartSound);
+    const start = syncPosition(centeredIndex);
+    const end = syncPosition(target);
+    const reelMotion = track.animate([
+        {transform: translate(start)},
+        {transform: translate(end)}
+    ], {duration: rollDuration, easing: 'cubic-bezier(.15,.15,.2,1)', fill: 'forwards'});
+    let lastCell = centeredIndex;
+    let frame;
+    const step = (start - end) / (target - centeredIndex);
+    function tick() {
+        const centerX = windowOfReel.getBoundingClientRect().left + windowOfReel.clientWidth / 2;
+        const index = Math.floor((centerX - track.getBoundingClientRect().left) / step);
+        if (index !== lastCell && track.children[index]) {
+            track.children[lastCell]?.classList.remove('is-centered');
+            track.children[index].classList.add('is-centered');
+            playSound(tickSound);
+        }
+        lastCell = index;
+        frame = requestAnimationFrame(tick);
+    }
+    frame = requestAnimationFrame(tick);
+    try {
+        await reelMotion.finished;
+    } finally {
+        cancelAnimationFrame(frame);
+        track.children[lastCell]?.classList.remove('is-centered');
+        center(target, true);
+        reelMotion.cancel();
+    }
+}
+const webApp = window.Telegram?.WebApp;
+const previewScenario = new URLSearchParams(location.search).get('scenario') || 'loops_midi';
+let statusFailed = false;
+function setDaily(value) {
+    byId('daily').textContent = String(value).padStart(2, '0');
+}
+function setLanguage(language) {
+    currentLang = language === 'ru' ? 'ru' : 'en';
+    const ru = currentLang === 'ru';
+    document.documentElement.lang = currentLang;
+    languageTrigger.textContent = currentLang.toUpperCase();
+    languageTrigger.setAttribute('aria-label', copy[currentLang].language);
+    for (const button of options.children) button.classList.toggle('active', button.dataset.lang === currentLang);
+    byId('subtitle').textContent = ru ? 'Ежедневный спин за звуками,\nскидками и доступом в приват.' : 'A daily spin for sounds,\ndiscounts and private access.';
+    byId('pool').textContent = ru ? 'Возможные призы' : 'The drop pool';
+    byId('rules').textContent = translations[currentLang].rulesTitle;
+    byId('paceInfoBtn').setAttribute('aria-label',copy[currentLang].info);
+    byId('paceInfo').textContent = translations[currentLang].dropPaceInfo;
+    document.querySelector('.prev').setAttribute('aria-label',ru ? 'Предыдущий приз' : 'Previous prize');
+    document.querySelector('.next').setAttribute('aria-label',ru ? 'Следующий приз' : 'Next prize');
+    Array.from(track.children).forEach((cell,index) => {
+        const prize = prizesConfig[index % prizesConfig.length];
+        cell.querySelector('.roulette-cell-kind').textContent = categoryNames[currentLang][prize.type];
+        cell.querySelector('.roulette-cell-name').textContent = localText(prize);
+    });
+    if (currentPrize) renderPrize();
+    renderPace();
+    renderAction();
+    localStorage.setItem(preview ? 'wheel_preview_lang' : 'wheel_lang',currentLang);
+}
+function showCooldown(seconds) {
+    clearInterval(cooldownTimer);
+    cooldownEnd = performance.now() + seconds * 1000;
+    if (seconds > 0) cooldownTimer = setInterval(() => {
+        renderAction();
+        if (cooldownEnd <= performance.now()) clearInterval(cooldownTimer);
+    }, 500);
+}
+function setState(next) {
+    state = next;
+    stage.dataset.state = next;
+    document.body.dataset.wheel = next;
+    renderAction();
+}
+function renderAction() {
+    const ui = copy[currentLang];
+    const seconds = Math.max(0,Math.ceil((cooldownEnd - performance.now()) / 1000));
+    const timer = [Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60].map(x=>String(x).padStart(2,'0')).join(':');
+    byId('wheelPeriod').textContent = seconds ? timer : ui.period;
+    const retry = currentLang === 'ru' ? 'Повторить' : 'Retry';
+    byId('spinLabel').textContent = state === 'landed' ? ui.close : state === 'loading' ? ui.loading :
+        state === 'spinning' ? ui.spinning : feedback === 'error' ? retry : seconds ? ui.cooldown : ui.spin;
+    spinBtn.disabled = state === 'loading' || state === 'spinning' || (seconds > 0 && state !== 'landed');
+    for (const arrow of document.querySelectorAll('.browse')) arrow.disabled = state !== 'idle';
+    byId('actionNote').textContent = ui[feedback] || '';
+    byId('actionNote').hidden = !feedback;
+}
+async function refreshStatus() {
+    if (preview || state !== 'idle') return;
+    if (!webApp?.initData) {feedback = 'missing'; renderAction(); return;}
+    setState('loading');
+    try {
+        const data = await sendWheelRequest(webApp,WHEEL_API_URL,{action:'status'});
+        if (!data) {feedback = 'expired'; return;}
+        setDaily(data.dailyDrop);
+        setPace(data.dropPace);
+        showCooldown(data.cooldownSeconds);
+        statusFailed = false;
+        feedback = '';
+    } catch {statusFailed = true; feedback = 'error';}
+    finally {setState('idle');}
+}
+function renderPrize() {
+    const ui = copy[currentLang];
+    const prize = currentPrize;
+    byId('prizeImage').src = 'wheel-assets/' + prize.icon;
+    byId('prizeRarityBadge').textContent = categoryNames[currentLang][prize.type];
+    byId('prizeName').textContent = localText(prize);
+    byId('prizeDesc').textContent = prize['description_' + currentLang];
+    byId('rewardHint').textContent = prize.type === 'empty' ? ui.tryAgain : ui.chat;
+    byId('contentLink').hidden = prize.type !== 'content';
+    byId('contentLink').textContent = ui.open;
+}
+async function spin() {
+    if (state === 'landed') {
+        currentPrize = null;
+        result.hidden = true;
+        center(startIndex);
+        setState('idle');
+        return;
+    }
+    if (state !== 'idle' || cooldownEnd > performance.now()) return;
+    if (statusFailed) {await refreshStatus(); return;}
+    feedback = '';
+    setState('loading');
+    try {
+        const reservation = preview ? {prize:prizesConfig.find(p=>p.value === previewScenario || p.type === previewScenario) || prizesConfig[2]} : await reserveWheelSpin();
+        if (!reservation) {setState('idle'); return;}
+        const index = prizesConfig.findIndex(p=>p.type === reservation.prize.type && p.value === reservation.prize.value);
+        if (index < 0) throw new Error('Unknown prize');
+        currentPrize = prizesConfig[index];
+        setState('spinning');
+        await rollTo(minTargetIndex + index);
+        if (!motion.matches) playSound(winSound);
+        renderPrize();
+        result.hidden = false;
+        setState('landed');
+        result.focus({preventScroll:true});
+        reservation.reveal?.();
+    } catch {feedback = 'error'; setState('idle');}
+}
+function popup(title,message) {
+    if (webApp?.initData && webApp.isVersionAtLeast?.('6.2')) {
+        try {webApp.showPopup({title,message,buttons:[{type:'ok'}]}); return;} catch {}
+    }
+    alert(title + '\n\n' + message);
+}
+byId('rules').onclick = () => popup(byId('rules').textContent,translations[currentLang].rules.join('\n'));
+byId('pool').onclick = () => {
+    const t = translations[currentLang];
+    popup(byId('pool').textContent,t.prizesList.join('\n') + '\n\n' + t.prizesNote);
+};
+byId('paceInfoBtn').onclick = () => {
+    byId('paceInfo').hidden = !byId('paceInfo').hidden;
+    byId('paceInfoBtn').setAttribute('aria-expanded',String(!byId('paceInfo').hidden));
+};
+function hideInfo() {
+    byId('paceInfo').hidden = true;
+    byId('paceInfoBtn').setAttribute('aria-expanded','false');
+}
+document.addEventListener('click',e=>{if (!e.target.closest('#pace')) hideInfo();});
+document.addEventListener('keydown',e=>{if (e.key === 'Escape') hideInfo();});
+for (const button of options.children) button.onclick = () => setLanguage(button.dataset.lang);
+for (const arrow of document.querySelectorAll('.browse')) arrow.onclick = () => {
+    if (state === 'idle') center(10 + (centeredIndex + (arrow.matches('.next') ? 1 : 9)) % 10);
+};
+spinBtn.onclick = spin;
+renderCells();
+initSounds();
+webApp?.ready();
+webApp?.expand();
+setLanguage(localStorage.getItem(preview ? 'wheel_preview_lang' : 'wheel_lang') || webApp?.initDataUnsafe?.user?.language_code?.split('-')[0] || 'en');
+center(startIndex);
+function resizeReel() {if (state !== 'spinning') center(centeredIndex);}
+new ResizeObserver(resizeReel).observe(windowOfReel);
+if (preview) setDaily(1);
+else refreshStatus();
+document.addEventListener('visibilitychange',()=>{if (!document.hidden) refreshStatus();});
+
+
