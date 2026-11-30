@@ -12,10 +12,10 @@ const prizesConfig = [
 ];
 const translations = {
     ru: {
-        title: ["Колесо", "дропов"],
+        title: ["Дело", "случая"],
         subtitle: "Ежедневный спин за звуками,\nскидками и доступом в приват.",
         dropPaceLow: "Низкий", dropPaceStable: "Стабильный", dropPaceHigh: "Высокий", dropPacePeak: "Пиковый",
-        dropPaceInfo: "Команда /wheel или успешный спин засчитывают день.\n\nСерия повышает темп дропов. Пропуски и выигрыши снижают его.",
+        dropPaceInfo: "Команда /wheel или успешный спин засчитывают день.\n\nСерия повышает уровень удачи. Пропуски и выигрыши снижают его.",
         prizesTitle: "Список призов",
         prizesList: [
             "Мои эксклюзивные лупы, MIDI, FLP",
@@ -76,7 +76,7 @@ const copy = {
     en: {
         navigation: 'Main navigation', navWheel: 'Wheel', navContent: 'Content',
         navDrops: 'Drops', navCommunity: 'Community',
-        dailyDrop: 'Daily Drop', dropPace: 'Drop Pace', english: 'English', russian: 'Russian',
+        dailyDrop: 'Daily Drop', dropPace: 'Drop Pace',
         previousPrize: 'Previous prize', nextPrize: 'Next prize',
         period: '1 spin / 24 h', spin: 'Spin', loading: 'Connecting…', spinning: 'Spinning…',
         cooldown: 'Next spin in', info: 'About Drop Pace', language: 'Language',
@@ -95,10 +95,10 @@ const copy = {
     ru: {
         navigation: 'Основная навигация', navWheel: 'Колесо', navContent: 'Контент',
         navDrops: 'Дропы', navCommunity: 'Сообщество',
-        dailyDrop: 'Дроп дня', dropPace: 'Темп дропов', english: 'Английский', russian: 'Русский',
+        dailyDrop: 'Серия дропов', dropPace: 'Уровень удачи',
         previousPrize: 'Предыдущий приз', nextPrize: 'Следующий приз',
         period: '1 спин / 24 ч', spin: 'Крутить', loading: 'Подключение…', spinning: 'Колесо крутится…',
-        cooldown: 'Следующий спин через', info: 'О темпе дропов', language: 'Язык',
+        cooldown: 'Следующий спин через', info: 'Об уровне удачи', language: 'Язык',
         missing: 'Открой колесо через бота в Telegram, чтобы запустить спин.',
         expired: 'Открой колесо через бота заново, чтобы обновить сессию Telegram.',
         error: 'Сервис спинов недоступен. Попробуй чуть позже.',
