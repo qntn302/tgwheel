@@ -15,7 +15,8 @@ body{
 }
 .canvas{
     --viewport-height:100vh;
-    --canvas-height:clamp(650px,calc(var(--tg-viewport-stable-height,var(--viewport-height)) - var(--safe-top) - var(--safe-bottom)),1700px);
+    --available-height:calc(var(--tg-viewport-stable-height,var(--viewport-height)) - var(--safe-top) - var(--safe-bottom));
+    --canvas-height:clamp(650px,var(--available-height),1700px);
     --inset:7.75%;
     --gap:clamp(6px,1.2vw,28px);
     --card-height:clamp(160px,min(14.7vw,var(--canvas-height) * .23),290px);
@@ -124,14 +125,32 @@ footer button:after{content:'→';margin-left:.8em;font-weight:300}
  #result{inset:-4% 4%;padding:8px 12px}#result img{width:19%}#result a{padding:.2em 0}
 }
 @media(max-width:600px){
- header{
+ .canvas{
+    --canvas-height:clamp(0px,var(--available-height),1700px);
     --nav-height:clamp(35px,8.8vw,54px);
+    --header-space:clamp(4px,calc(var(--available-height) * .012),10px);
+    --intro-space:clamp(8px,calc((var(--available-height) - 500px) * .09),26px);
+    --card-height:clamp(clamp(112px,calc(var(--available-height) * .2),130px),min(32.9vw,var(--canvas-height) * .23),225px);
+    padding-block:var(--header-space) clamp(10px,calc((var(--available-height) - 500px) * .1),36px)
+ }
+ .wheel-stage{
+    grid-template-rows:var(--intro-space) auto minmax(8px,.75fr) auto minmax(23px,1fr) auto minmax(8px,.8fr) auto minmax(8px,.65fr)
+ }
+ .wheel-stage::before{
+    content:"";grid-row:1 / reel-start;grid-column:1;z-index:-1;pointer-events:none;
+    margin-top:calc(-44px - var(--nav-height) - var(--header-space));
+    background:linear-gradient(100deg,#e7e0d5df,#e7e0d5c9 56%,#e7e0d594);
+    -webkit-mask-image:linear-gradient(#000 calc(100% - 38px),transparent);
+    mask-image:linear-gradient(#000 calc(100% - 38px),transparent)
+ }
+ header{
     display:grid;grid-template-columns:1fr auto;grid-template-rows:44px var(--nav-height);
     min-height:calc(44px + var(--nav-height));font-size:clamp(13px,2.95vw,19px)
  }
  .brand{font-size:1.47em}
  .language-switcher{color:inherit;grid-column:2;grid-row:1}
  nav{position:static;grid-column:1/-1;grid-row:2;justify-content:space-between;padding-right:7%;gap:0;border-bottom:1px solid #302e263b;height:100%}
+ #subtitle{font-weight:350;margin-top:clamp(.65em,calc((var(--available-height) - 450px) * .06),1.15em)}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 
