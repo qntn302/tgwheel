@@ -55,7 +55,6 @@ const translations = {
 const byId = id => document.getElementById(id);
 const track = byId('rouletteTrack');
 const stage = document.querySelector('.wheel-stage');
-const windowOfReel = document.querySelector('.roulette-container');
 const spinBtn = byId('spinBtn');
 const result = byId('result');
 const preview = location.protocol === 'file:'
@@ -124,6 +123,7 @@ function renderCells() {
         const prize = prizesConfig[index % prizesConfig.length];
         const cell = document.createElement('div');
         cell.className = 'roulette-cell';
+        cell.style.setProperty('--cell-index', index);
         cell.dataset.kind = prize.type;
         cell.dataset.value = prize.value || prize.type;
         const image = new Image(105, 105);
@@ -139,21 +139,16 @@ function renderCells() {
     }
     track.append(fragment);
 }
-function syncPosition(index) {
-    const first = track.children[0].getBoundingClientRect();
-    const second = track.children[1].getBoundingClientRect();
-    const step = second.left - first.left;
-    return (windowOfReel.getBoundingClientRect().width - first.width) / 2 - index * step;
-}
-function translate(position) {
-    return 'translate3d(' + position + 'px,0,0)';
+function reelTransform(index) {
+    // The card positions and both animation endpoints share the same responsive step.
+    return `translate3d(calc(50% + var(--gap) / 2 - ${index + .5} * var(--reel-step)),0,0)`;
 }
 function center(index, landed = false) {
     track.children[centeredIndex]?.classList.remove('is-centered', 'is-landed');
     centeredIndex = index;
     track.children[index].classList.add('is-centered');
     track.children[index].classList.toggle('is-landed', landed);
-    track.style.transform = translate(syncPosition(index));
+    track.style.transform = reelTransform(index);
 }
 function renderPace() {
     const pace = dropPace;
@@ -169,6 +164,7 @@ function setPace(pace) {
     renderPace();
 }
 const languageTrigger = document.querySelector('.lang-trigger');
+const languageSwitcher = languageTrigger.closest('.language-switcher');
 const options = byId('languageOptions');
 function toggleLanguages(open) {
     options.hidden = !open;
@@ -176,15 +172,17 @@ function toggleLanguages(open) {
     if (open) options.querySelector('.lang-btn:not(.active)').focus();
 }
 languageTrigger.onclick = () => toggleLanguages(options.hidden);
-options.addEventListener('click', () => { toggleLanguages(false); languageTrigger.focus(); });
 document.addEventListener('click', event => {
-    if (!event.target.closest('.language-switcher')) toggleLanguages(false);
+    if (!options.hidden && !languageSwitcher.contains(event.target)) toggleLanguages(false);
 });
-document.querySelector('.language-switcher').addEventListener('focusout', event => {
-    if (!event.currentTarget.contains(event.relatedTarget)) toggleLanguages(false);
+document.addEventListener('focusin', event => {
+    if (!options.hidden && !languageSwitcher.contains(event.target)) toggleLanguages(false);
 });
 document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && !options.hidden) { toggleLanguages(false); languageTrigger.focus(); }
+    if (event.key === 'Escape' && !options.hidden) {
+        languageTrigger.focus();
+        toggleLanguages(false);
+    }
 });
 function initSounds() {
     tickSound = new Audio('wheel-assets/tick.mp3');
@@ -263,24 +261,22 @@ async function rollTo(target) {
         return;
     }
     playSound(spinStartSound);
-    const start = syncPosition(centeredIndex);
-    const end = syncPosition(target);
+    const from = centeredIndex;
     const reelMotion = track.animate([
-        {transform: translate(start)},
-        {transform: translate(end)}
+        {transform: reelTransform(from)},
+        {transform: reelTransform(target)}
     ], {duration: rollDuration, easing: 'cubic-bezier(.15,.15,.2,1)', fill: 'forwards'});
-    let lastCell = centeredIndex;
+    let lastCell = from;
     let frame;
-    const step = (start - end) / (target - centeredIndex);
     function tick() {
-        const centerX = windowOfReel.getBoundingClientRect().left + windowOfReel.clientWidth / 2;
-        const index = Math.floor((centerX - track.getBoundingClientRect().left) / step);
-        if (index !== lastCell && track.children[index]) {
-            track.children[lastCell]?.classList.remove('is-centered');
+        const progress = reelMotion.effect.getComputedTiming().progress ?? 0;
+        const index = Math.round(from + (target - from) * progress);
+        if (index !== lastCell) {
+            track.children[lastCell].classList.remove('is-centered');
             track.children[index].classList.add('is-centered');
             playSound(tickSound);
+            lastCell = index;
         }
-        lastCell = index;
         frame = requestAnimationFrame(tick);
     }
     frame = requestAnimationFrame(tick);
@@ -425,7 +421,11 @@ function hideInfo() {
 }
 document.addEventListener('click',e=>{if (!e.target.closest('#pace')) hideInfo();});
 document.addEventListener('keydown',e=>{if (e.key === 'Escape') hideInfo();});
-for (const button of options.children) button.onclick = () => setLanguage(button.dataset.lang);
+for (const button of options.children) button.onclick = () => {
+    languageTrigger.focus();
+    toggleLanguages(false);
+    setLanguage(button.dataset.lang);
+};
 for (const arrow of document.querySelectorAll('.browse')) arrow.onclick = () => {
     if (state === 'idle') center(10 + (centeredIndex + (arrow.matches('.next') ? 1 : 9)) % 10);
 };
@@ -436,8 +436,6 @@ webApp?.ready();
 webApp?.expand();
 setLanguage(localStorage.getItem(preview ? 'wheel_preview_lang' : 'wheel_lang') || webApp?.initDataUnsafe?.user?.language_code?.split('-')[0] || 'en');
 center(startIndex);
-function resizeReel() {if (state !== 'spinning') center(centeredIndex);}
-new ResizeObserver(resizeReel).observe(windowOfReel);
 if (preview) setDaily(1);
 else refreshStatus();
 document.addEventListener('visibilitychange',()=>{if (!document.hidden) refreshStatus();});
