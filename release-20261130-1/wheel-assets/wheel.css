@@ -136,13 +136,6 @@ footer button:after{content:'→';margin-left:.8em;font-weight:300}
  .wheel-stage{
     grid-template-rows:var(--intro-space) auto minmax(8px,.75fr) auto minmax(23px,1fr) auto minmax(8px,.8fr) auto minmax(8px,.65fr)
  }
- .wheel-stage::before{
-    content:"";grid-row:1 / reel-start;grid-column:1;z-index:-1;pointer-events:none;
-    margin-top:calc(-44px - var(--nav-height) - var(--header-space));
-    background:linear-gradient(100deg,#e7e0d5df,#e7e0d5c9 56%,#e7e0d594);
-    -webkit-mask-image:linear-gradient(#000 calc(100% - 38px),transparent);
-    mask-image:linear-gradient(#000 calc(100% - 38px),transparent)
- }
  header{
     display:grid;grid-template-columns:1fr auto;grid-template-rows:44px var(--nav-height);
     min-height:calc(44px + var(--nav-height));font-size:clamp(13px,2.95vw,19px)
