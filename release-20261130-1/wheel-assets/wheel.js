@@ -15,7 +15,7 @@ const translations = {
         title: ["Дело", "случая"],
         subtitle: "Ежедневный спин за звуками,\nскидками и доступом в приват.",
         dropPaceLow: "Низкий", dropPaceStable: "Стабильный", dropPaceHigh: "Высокий", dropPacePeak: "Пиковый",
-        dropPaceInfo: "Команда /wheel или успешный спин засчитывают день.\n\nСерия повышает уровень удачи. Пропуски и выигрыши снижают его.",
+        dropPaceInfo: "Команда /wheel или успешный спин засчитывают день.\n\nСерия повышает удачу. Пропуски и выигрыши снижают её.",
         prizesTitle: "Список призов",
         prizesList: [
             "Мои эксклюзивные лупы, MIDI, FLP",
@@ -65,9 +65,8 @@ const preview = location.protocol === 'file:'
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const prizeCount = prizesConfig.length;
 const reelBuffer = 3 * prizeCount;
-const firstBrowseIndex = reelBuffer;
-const startIndex = firstBrowseIndex + 2;
-const minTargetIndex = firstBrowseIndex + 3 * prizeCount;
+const startIndex = reelBuffer + 2;
+const minTargetIndex = reelBuffer + 3 * prizeCount;
 const categoryNames = {
     en: {empty: 'No drop', content: 'Content', discount: 'Discount', access: 'Access'},
     ru: {empty: 'Без приза', content: 'Контент', discount: 'Скидка', access: 'Доступ'}
@@ -77,7 +76,6 @@ const copy = {
         navigation: 'Main navigation', navWheel: 'Wheel', navContent: 'Content',
         navDrops: 'Drops', navCommunity: 'Community',
         dailyDrop: 'Daily Drop', dropPace: 'Drop Pace',
-        previousPrize: 'Previous prize', nextPrize: 'Next prize',
         period: '1 spin / 24 h', spin: 'Spin', loading: 'Connecting…', spinning: 'Spinning…',
         cooldown: 'Next spin in', info: 'About Drop Pace', language: 'Language',
         missing: 'Open the wheel from the bot in Telegram to spin.',
@@ -95,10 +93,9 @@ const copy = {
     ru: {
         navigation: 'Основная навигация', navWheel: 'Колесо', navContent: 'Контент',
         navDrops: 'Дропы', navCommunity: 'Сообщество',
-        dailyDrop: 'Серия дропов', dropPace: 'Уровень удачи',
-        previousPrize: 'Предыдущий приз', nextPrize: 'Следующий приз',
+        dailyDrop: 'Серия дропов', dropPace: 'Удача',
         period: '1 спин / 24 ч', spin: 'Крутить', loading: 'Подключение…', spinning: 'Колесо крутится…',
-        cooldown: 'Следующий спин через', info: 'Об уровне удачи', language: 'Язык',
+        cooldown: 'Следующий спин через', info: 'Об удаче', language: 'Язык',
         missing: 'Открой колесо через бота в Telegram, чтобы запустить спин.',
         expired: 'Открой колесо через бота заново, чтобы обновить сессию Telegram.',
         error: 'Сервис спинов недоступен. Попробуй чуть позже.',
@@ -338,8 +335,6 @@ function setLanguage(language) {
     byId('rules').textContent = text.rulesTitle;
     byId('paceInfoBtn').setAttribute('aria-label', ui.info);
     byId('paceInfo').textContent = text.dropPaceInfo;
-    document.querySelector('.prev').setAttribute('aria-label', ui.previousPrize);
-    document.querySelector('.next').setAttribute('aria-label', ui.nextPrize);
     Array.from(track.children).forEach((cell,index) => {
         const prize = prizesConfig[index % prizesConfig.length];
         cell.querySelector('.roulette-cell-kind').textContent = categoryNames[currentLang][prize.type];
@@ -373,7 +368,6 @@ function renderAction() {
     byId('spinLabel').textContent = state === 'landed' ? ui.close : state === 'loading' ? ui.loading :
         state === 'spinning' ? ui.spinning : feedback === 'error' ? retry : seconds ? ui.cooldown : ui.spin;
     spinBtn.disabled = state === 'loading' || state === 'spinning' || (seconds > 0 && state !== 'landed');
-    for (const arrow of document.querySelectorAll('.browse')) arrow.disabled = state !== 'idle';
     byId('actionNote').textContent = ui[feedback] || '';
     byId('actionNote').hidden = !feedback;
 }
@@ -462,12 +456,6 @@ for (const button of options.children) button.onclick = () => {
     languageTrigger.focus();
     toggleLanguages(false);
     setLanguage(button.dataset.lang);
-};
-for (const arrow of document.querySelectorAll('.browse')) arrow.onclick = () => {
-    if (state === 'idle') {
-        const offset = arrow.matches('.next') ? 1 : -1;
-        center(firstBrowseIndex + (centeredIndex + offset + prizeCount) % prizeCount);
-    }
 };
 spinBtn.onclick = spin;
 renderCells();

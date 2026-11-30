@@ -4,13 +4,13 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Wheel of Drops — 301secrets</title>
 <link rel="preload" href="fonts/Inter-V.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="wheel-assets/wheel.css?v=20261130-6">
+<link rel="stylesheet" href="wheel-assets/wheel.css?v=20261130-7">
 <script>
 if (location.protocol !== 'file:' && !['localhost','127.0.0.1','[::1]'].includes(location.hostname)) {
     document.write('<script src="https://telegram.org/js/telegram-web-app.js"><\/script>');
 }
 </script>
-<script defer src="wheel-assets/wheel.js?v=20261130-6"></script>
+<script defer src="wheel-assets/wheel.js?v=20261130-7"></script>
 </head>
 <body><div class="canvas">
 <div class="arc" aria-hidden="true"></div><div class="cross" aria-hidden="true"></div>
@@ -24,7 +24,7 @@ if (location.protocol !== 'file:' && !['localhost','127.0.0.1','[::1]'].includes
 <div class="meta"><div id="pace"><span class="eyebrow" data-i18n="dropPace">Drop Pace</span><span id="dropPaceStatus"><span id="dropPaceText">···</span></span>
 <button id="paceInfoBtn" aria-controls="paceInfo" aria-expanded="false">?</button><p hidden id="paceInfo"></p></div>
 <div class="period"><i class="clock" aria-hidden="true"></i><span id="wheelPeriod">1 spin / 24 h</span></div></div>
-<div class="reel-row"><button class="prev browse"></button><div class="roulette-container"><div id="rouletteTrack" aria-hidden="true"></div></div><button class="next browse"></button>
+<div class="reel-row"><div class="roulette-container"><div id="rouletteTrack" aria-hidden="true"></div></div>
 <section id="result" hidden tabindex="-1" aria-labelledby="prizeName"><img id="prizeImage" alt=""><div><small id="prizeRarityBadge"></small><h2 id="prizeName"></h2><p id="prizeDesc"></p><p id="rewardHint"></p><a id="contentLink" href="https://drive.google.com/drive/folders/1NM9wyTcn-cKJp50-crX5GZoSmLojLY6n?usp=sharing" target="_blank" rel="noopener noreferrer"></a></div></section>
 </div>
 <div class="action"><button id="spinBtn" disabled><span id="spinLabel">Spin</span><i aria-hidden="true">→</i></button><p id="actionNote" role="status" hidden></p></div>
