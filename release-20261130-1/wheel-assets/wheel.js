@@ -61,8 +61,11 @@ const preview = location.protocol === 'file:'
     || (['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
         && new URLSearchParams(location.search).get('preview') === '1');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
-const startIndex = 12;
-const minTargetIndex = 40;
+const prizeCount = prizesConfig.length;
+const reelBuffer = 3 * prizeCount;
+const firstBrowseIndex = reelBuffer;
+const startIndex = firstBrowseIndex + 2;
+const minTargetIndex = firstBrowseIndex + 3 * prizeCount;
 const categoryNames = {
     en: {empty: 'No drop', content: 'Content', discount: 'Discount', access: 'Access'},
     ru: {empty: 'Без приза', content: 'Контент', discount: 'Скидка', access: 'Доступ'}
@@ -119,8 +122,8 @@ function localText(prize) {
 }
 function renderCells() {
     const fragment = document.createDocumentFragment();
-    for (let index = 0; index < 53; index++) {
-        const prize = prizesConfig[index % prizesConfig.length];
+    for (let index = 0; index < minTargetIndex + prizeCount + reelBuffer; index++) {
+        const prize = prizesConfig[index % prizeCount];
         const cell = document.createElement('div');
         cell.className = 'roulette-cell';
         cell.style.setProperty('--cell-index', index);
@@ -145,11 +148,11 @@ function reelTransform(index) {
 function lockReelSize() {
     const viewport = track.parentElement;
     const style = getComputedStyle(track);
+    // Keep card spacing fixed while the visible window changes width.
     const dimensions = [
-        ['--spin-width', style.width],
+        ['--spin-step', getComputedStyle(track.children[1]).left],
         ['--spin-height', style.height],
-        ['--spin-gap', style.columnGap],
-        ['--spin-columns', style.getPropertyValue('--reel-columns')]
+        ['--spin-gap', style.columnGap]
     ];
     for (const [name, value] of dimensions) viewport.style.setProperty(name, value);
     return () => {
@@ -443,7 +446,10 @@ for (const button of options.children) button.onclick = () => {
     setLanguage(button.dataset.lang);
 };
 for (const arrow of document.querySelectorAll('.browse')) arrow.onclick = () => {
-    if (state === 'idle') center(10 + (centeredIndex + (arrow.matches('.next') ? 1 : 9)) % 10);
+    if (state === 'idle') {
+        const offset = arrow.matches('.next') ? 1 : -1;
+        center(firstBrowseIndex + (centeredIndex + offset + prizeCount) % prizeCount);
+    }
 };
 spinBtn.onclick = spin;
 renderCells();
