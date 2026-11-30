@@ -37,7 +37,7 @@ header{position:relative;display:flex;align-items:center;min-height:44px;z-index
     grid-template-areas:"." "intro" "." "meta" "." "reel" "." "action" ".";
     grid-template-rows:minmax(8px,1fr) auto minmax(8px,.4fr) auto minmax(12px,.45fr) auto minmax(10px,.5fr) auto minmax(14px,.45fr)
 }
-.brand{font-size:1.55em;letter-spacing:-.065em}.brand b{font-weight:650}
+.brand{font-size:1.55em;letter-spacing:-.065em;justify-self:start;transform:scaleX(1.12);transform-origin:left center}.brand b{font-weight:650}
 nav{position:absolute;left:24%;display:flex;gap:3.7vw;align-items:center}nav strong{font-weight:550}nav strong:before{content:"";display:inline-block;background:currentColor;width:.52em;height:.52em;border-radius:50%;vertical-align:.12em;margin-right:1em}
 .language-switcher{position:relative;margin-left:auto;color:white}
 .lang-trigger,.lang-btn{min-height:44px;padding:0 6px}
@@ -46,7 +46,7 @@ nav{position:absolute;left:24%;display:flex;gap:3.7vw;align-items:center}nav str
 #languageOptions{right:0;padding:0 10px}
 .intro{grid-area:intro}
 .eyebrow,.roulette-cell-kind,#prizeRarityBadge{text-transform:uppercase;font-size:clamp(10px,.79vw,15px);letter-spacing:.29em;font-weight:450}
-.eyebrow span{margin-left:1em;letter-spacing:.1em}
+.daily-separator,#daily{margin-left:1em;letter-spacing:.1em}
 h1{width:max-content;margin:.2em 0 .18em -.026em;font-size:clamp(70px,min(6.45vw,var(--canvas-height) * .12),150px);font-weight:500;letter-spacing:-.076em;line-height:.81;transform:scaleX(1.232) scaleY(1.0248);transform-origin:left center}
 #subtitle{margin-top:1.05em;font-size:clamp(16px,1.34vw,26px);font-weight:200;letter-spacing:-.04em;line-height:1.23;white-space:pre-line}
 .meta{grid-area:meta;position:relative;display:flex;align-items:center;justify-content:space-between;z-index:3}
@@ -165,5 +165,6 @@ footer button:first-child{transform-origin:left center}
  body[data-wheel=landed]:before{filter:blur(6px)}
  .roulette-cell-name{font-size:.97em}
  .roulette-cell[data-value=mini_breakdown] .roulette-cell-name{font-size:.9em;max-width:96%}
+ .roulette-cell[data-value=old_drop] .roulette-cell-name:lang(ru){font-size:.85em;max-width:96%}
 }
 @media(prefers-reduced-motion:reduce){body:before{transition:none!important}body[data-wheel=spinning]:before{transform:none}}

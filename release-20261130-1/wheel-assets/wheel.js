@@ -12,10 +12,11 @@ const prizesConfig = [
 ];
 const translations = {
     ru: {
-        title: "Wheel of Drops", subtitle: "Крути колесо и смотри что выпадет сегодня", spinBtn: "Spin",
-        dropPaceLow: "Low", dropPaceStable: "Stable", dropPaceHigh: "High", dropPacePeak: "Peak",
-        dropPaceInfo: "Команда /wheel или успешный спин засчитывают день.\n\nСерия повышает Drop Pace. Пропуски и выигрыши снижают его.",
-        prizesTitle: "Что можно выиграть",
+        title: ["Колесо", "дропов"],
+        subtitle: "Ежедневный спин за звуками,\nскидками и доступом в приват.",
+        dropPaceLow: "Низкий", dropPaceStable: "Стабильный", dropPaceHigh: "Высокий", dropPacePeak: "Пиковый",
+        dropPaceInfo: "Команда /wheel или успешный спин засчитывают день.\n\nСерия повышает темп дропов. Пропуски и выигрыши снижают его.",
+        prizesTitle: "Список призов",
         prizesList: [
             "Мои эксклюзивные лупы, MIDI, FLP",
             "Ограниченный контент из 301secrets",
@@ -32,10 +33,11 @@ const translations = {
         ]
     },
     en: {
-        title: "Wheel of Drops", subtitle: "Spin the wheel and see what drops today", spinBtn: "Spin",
+        title: ["Wheel", "of Drops"],
+        subtitle: "A daily spin for sounds,\ndiscounts and private access.",
         dropPaceLow: "Low", dropPaceStable: "Stable", dropPaceHigh: "High", dropPacePeak: "Peak",
         dropPaceInfo: "Using /wheel or completing a spin marks the day as active.\n\nStreaks raise Drop Pace. Missed days and wins lower it.",
-        prizesTitle: "What you can unlock",
+        prizesTitle: "The drop pool",
         prizesList: [
             "Exclusive loops, MIDI and FLPs",
             "Limited content from 301secrets",
@@ -72,7 +74,10 @@ const categoryNames = {
 };
 const copy = {
     en: {
-        subtitle: 'A daily spin for sounds, discounts and private access.',
+        navigation: 'Main navigation', navWheel: 'Wheel', navContent: 'Content',
+        navDrops: 'Drops', navCommunity: 'Community',
+        dailyDrop: 'Daily Drop', dropPace: 'Drop Pace', english: 'English', russian: 'Russian',
+        previousPrize: 'Previous prize', nextPrize: 'Next prize',
         period: '1 spin / 24 h', spin: 'Spin', loading: 'Connecting…', spinning: 'Spinning…',
         cooldown: 'Next spin in', info: 'About Drop Pace', language: 'Language',
         missing: 'Open the wheel from the bot in Telegram to spin.',
@@ -88,9 +93,12 @@ const copy = {
         demoAction: 'This action is shown for preview. Rewards are issued in Telegram.'
     },
     ru: {
-        subtitle: 'В дропе — звуки, скидки и доступ в приват.',
+        navigation: 'Основная навигация', navWheel: 'Колесо', navContent: 'Контент',
+        navDrops: 'Дропы', navCommunity: 'Сообщество',
+        dailyDrop: 'Дроп дня', dropPace: 'Темп дропов', english: 'Английский', russian: 'Русский',
+        previousPrize: 'Предыдущий приз', nextPrize: 'Следующий приз',
         period: '1 спин / 24 ч', spin: 'Крутить', loading: 'Подключение…', spinning: 'Колесо крутится…',
-        cooldown: 'Следующий спин через', info: 'О Drop Pace', language: 'Язык',
+        cooldown: 'Следующий спин через', info: 'О темпе дропов', language: 'Язык',
         missing: 'Открой колесо через бота в Telegram, чтобы запустить спин.',
         expired: 'Открой колесо через бота заново, чтобы обновить сессию Telegram.',
         error: 'Сервис спинов недоступен. Попробуй чуть позже.',
@@ -313,18 +321,25 @@ function setDaily(value) {
 }
 function setLanguage(language) {
     currentLang = language === 'ru' ? 'ru' : 'en';
-    const ru = currentLang === 'ru';
+    const ui = copy[currentLang];
+    const text = translations[currentLang];
     document.documentElement.lang = currentLang;
+    document.title = text.title.join(' ') + ' — 301secrets';
+    document.querySelector('.intro h1').replaceChildren(text.title[0], document.createElement('br'), text.title[1]);
+    for (const element of document.querySelectorAll('[data-i18n]')) {
+        element.textContent = ui[element.dataset.i18n];
+    }
+    document.querySelector('nav').setAttribute('aria-label', ui.navigation);
     languageTrigger.textContent = currentLang.toUpperCase();
-    languageTrigger.setAttribute('aria-label', copy[currentLang].language);
+    languageTrigger.setAttribute('aria-label', ui.language);
     for (const button of options.children) button.classList.toggle('active', button.dataset.lang === currentLang);
-    byId('subtitle').textContent = ru ? 'Ежедневный спин за звуками,\nскидками и доступом в приват.' : 'A daily spin for sounds,\ndiscounts and private access.';
-    byId('pool').textContent = ru ? 'Возможные призы' : 'The drop pool';
-    byId('rules').textContent = translations[currentLang].rulesTitle;
-    byId('paceInfoBtn').setAttribute('aria-label',copy[currentLang].info);
-    byId('paceInfo').textContent = translations[currentLang].dropPaceInfo;
-    document.querySelector('.prev').setAttribute('aria-label',ru ? 'Предыдущий приз' : 'Previous prize');
-    document.querySelector('.next').setAttribute('aria-label',ru ? 'Следующий приз' : 'Next prize');
+    byId('subtitle').textContent = text.subtitle;
+    byId('pool').textContent = text.prizesTitle;
+    byId('rules').textContent = text.rulesTitle;
+    byId('paceInfoBtn').setAttribute('aria-label', ui.info);
+    byId('paceInfo').textContent = text.dropPaceInfo;
+    document.querySelector('.prev').setAttribute('aria-label', ui.previousPrize);
+    document.querySelector('.next').setAttribute('aria-label', ui.nextPrize);
     Array.from(track.children).forEach((cell,index) => {
         const prize = prizesConfig[index % prizesConfig.length];
         cell.querySelector('.roulette-cell-kind').textContent = categoryNames[currentLang][prize.type];
@@ -421,7 +436,10 @@ async function spin() {
 }
 function popup(title,message) {
     if (webApp?.initData && webApp.isVersionAtLeast?.('6.2')) {
-        try {webApp.showPopup({title,message,buttons:[{type:'ok'}]}); return;} catch {}
+        try {
+            webApp.showPopup({title, message, buttons: [{type: 'default', text: copy[currentLang].close}]});
+            return;
+        } catch {}
     }
     alert(title + '\n\n' + message);
 }
