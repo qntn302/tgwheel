@@ -140,8 +140,21 @@ function renderCells() {
     track.append(fragment);
 }
 function reelTransform(index) {
-    // The card positions and both animation endpoints share the same responsive step.
-    return `translate3d(calc(50% + var(--gap) / 2 - ${index + .5} * var(--reel-step)),0,0)`;
+    return `translate3d(calc(50% + var(--reel-gap) / 2 - ${index + .5} * var(--reel-step)),0,0)`;
+}
+function lockReelSize() {
+    const viewport = track.parentElement;
+    const style = getComputedStyle(track);
+    const dimensions = [
+        ['--spin-width', style.width],
+        ['--spin-height', style.height],
+        ['--spin-gap', style.columnGap],
+        ['--spin-columns', style.getPropertyValue('--reel-columns')]
+    ];
+    for (const [name, value] of dimensions) viewport.style.setProperty(name, value);
+    return () => {
+        for (const [name] of dimensions) viewport.style.removeProperty(name);
+    };
 }
 function center(index, landed = false) {
     track.children[centeredIndex]?.classList.remove('is-centered', 'is-landed');
@@ -384,12 +397,14 @@ async function spin() {
     if (statusFailed) {await refreshStatus(); return;}
     feedback = '';
     setState('loading');
+    let unlockReelSize;
     try {
         const reservation = preview ? {prize:prizesConfig.find(p=>p.value === previewScenario || p.type === previewScenario) || prizesConfig[2]} : await reserveWheelSpin();
         if (!reservation) {setState('idle'); return;}
         const index = prizesConfig.findIndex(p=>p.type === reservation.prize.type && p.value === reservation.prize.value);
         if (index < 0) throw new Error('Unknown prize');
         currentPrize = prizesConfig[index];
+        unlockReelSize = lockReelSize();
         setState('spinning');
         await rollTo(minTargetIndex + index);
         if (!motion.matches) playSound(winSound);
@@ -399,6 +414,7 @@ async function spin() {
         result.focus({preventScroll:true});
         reservation.reveal?.();
     } catch {feedback = 'error'; setState('idle');}
+    finally {unlockReelSize?.();}
 }
 function popup(title,message) {
     if (webApp?.initData && webApp.isVersionAtLeast?.('6.2')) {
