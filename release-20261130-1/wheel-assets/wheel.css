@@ -58,7 +58,7 @@ h1{width:max-content;margin:.2em 0 .18em -.026em;font-size:clamp(70px,min(6.45vw
 #dropPaceStatus.low:before{background:#bd8956}#dropPaceStatus.peak:before{background:#de6795}
 #paceInfoBtn{position:relative;display:grid;place-items:center;min-width:44px;min-height:44px}
 #paceInfoBtn{margin-inline:-10px;font-weight:300;font-size:clamp(14px,1.2vw,20px)}
-#paceInfoBtn:before{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:1.28em;height:1.28em;border:1px solid currentColor;border-radius:50%}
+#paceInfoBtn:before{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:1.28em;height:1.28em;border:1px solid currentColor;border-radius:50%;box-shadow:0 0 5px #fff3}
 #paceInfo{left:0;top:100%;padding:15px;width:min(320px,78vw);font-size:14px;line-height:1.4;white-space:pre-line}
 .period{color:#fff;gap:.55em;font-size:clamp(13px,1.14vw,22px);letter-spacing:-.035em;font-variant-numeric:tabular-nums}
 .clock{width:1.14em;height:1.14em;border:1px solid;border-radius:50%;position:relative}
