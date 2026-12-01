@@ -185,12 +185,13 @@ footer button:after{content:'→';margin-left:.8em;font-weight:300}
 [data-state=spinning] .reel-row .roulette-cell{height:96%}
 #spinBtn:disabled i{display:none}
 
-/* Keep the artwork independent of foreground glass and linework. */
+/* Clip the animated artwork so its scale cannot add page scroll. */
 body{position:relative;isolation:isolate}
-body:before{content:"";position:absolute;inset:0;z-index:-1;background:inherit;pointer-events:none;transition:transform 400ms cubic-bezier(.22,.65,.3,1),filter 300ms ease-out}
+.wheel-backdrop{position:absolute;inset:0;z-index:-1;overflow:hidden;background:inherit;pointer-events:none}
+.wheel-backdrop:before{content:"";position:absolute;inset:0;background:inherit;transition:transform 400ms cubic-bezier(.22,.65,.3,1),filter 300ms ease-out}
 html{overflow-x:clip}body{overflow-x:clip}
-body[data-wheel=spinning]:before{transform:scale(1.05);transition:transform var(--roll-duration) cubic-bezier(.32,.08,.36,1)}
-body[data-wheel=landed]:before{filter:blur(10px);transition:transform 400ms cubic-bezier(.22,.65,.3,1),filter 250ms ease-out}
+body[data-wheel=spinning] .wheel-backdrop:before{transform:scale(1.05);transition:transform var(--roll-duration) cubic-bezier(.32,.08,.36,1)}
+body[data-wheel=landed] .wheel-backdrop:before{filter:blur(10px);transition:transform 400ms cubic-bezier(.22,.65,.3,1),filter 250ms ease-out}
 #subtitle,.eyebrow,#dropPaceText,#prizeName,#prizeDesc,#rewardHint,#contentLink,#prizeRarityBadge{transform-origin:left center}
 #subtitle{transform:scaleX(1.13);width:88%}
 .eyebrow{display:inline-block;transform:scaleX(1.1);margin-right:.7em}
@@ -205,9 +206,9 @@ footer button:first-child{transform-origin:left center}
 #prizeRarityBadge{display:inline-block;transform:scaleX(1.12)}
 #wheelPeriod{transform:scaleX(1.1);transform-origin:right center;margin-left:.5em}
 @media(max-width:700px){
- body[data-wheel=landed]:before{filter:blur(6px)}
+ body[data-wheel=landed] .wheel-backdrop:before{filter:blur(6px)}
  .roulette-cell-name{font-size:.97em}
  .roulette-cell[data-value=mini_breakdown] .roulette-cell-name{font-size:.9em;max-width:96%}
  .roulette-cell[data-value=old_drop] .roulette-cell-name:lang(ru){font-size:.85em;max-width:96%}
 }
-@media(prefers-reduced-motion:reduce){body:before{transition:none!important}body[data-wheel=spinning]:before{transform:none}}
+@media(prefers-reduced-motion:reduce){.wheel-backdrop:before{transition:none!important}body[data-wheel=spinning] .wheel-backdrop:before{transform:none}}
