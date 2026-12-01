@@ -57,6 +57,24 @@ const translations = {
 const byId = id => document.getElementById(id);
 const track = byId('rouletteTrack');
 const stage = document.querySelector('.wheel-stage');
+const navigation = document.querySelector('.bottom-nav');
+let activeNavButton = navigation.querySelector('[aria-current]');
+let wheelScroll = 0;
+navigation.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button || button === activeNavButton) return;
+
+    const previousView = byId(activeNavButton.getAttribute('aria-controls'));
+    const nextView = byId(button.getAttribute('aria-controls'));
+    if (previousView.id === 'wheelView') wheelScroll = window.scrollY;
+    previousView.hidden = true;
+    activeNavButton.removeAttribute('aria-current');
+    nextView.hidden = false;
+    button.setAttribute('aria-current', 'page');
+    activeNavButton = button;
+    nextView.querySelector('h1').focus({preventScroll: true});
+    window.scrollTo(0, nextView.id === 'wheelView' ? wheelScroll : 0);
+});
 const spinBtn = byId('spinBtn');
 const result = byId('result');
 const preview = location.protocol === 'file:'
@@ -312,6 +330,17 @@ async function rollTo(target) {
 }
 const webApp = window.Telegram?.WebApp;
 const previewScenario = new URLSearchParams(location.search).get('scenario') || 'loops_midi';
+const contentPrizes = prizesConfig.filter(prize => prize.type === 'content');
+const contentNames = contentPrizes.map(prize => {
+    const item = document.createElement('li');
+    const icon = new Image(40, 40);
+    icon.alt = '';
+    icon.src = 'wheel-assets/' + prize.icon;
+    const name = document.createElement('span');
+    item.append(icon, name);
+    byId('contentList').append(item);
+    return name;
+});
 let statusFailed = false;
 function setDaily(value) {
     byId('daily').textContent = String(value).padStart(2, '0');
@@ -326,13 +355,21 @@ function setLanguage(language) {
     for (const element of document.querySelectorAll('[data-i18n]')) {
         element.textContent = ui[element.dataset.i18n];
     }
-    document.querySelector('nav').setAttribute('aria-label', ui.navigation);
+    navigation.setAttribute('aria-label', ui.navigation);
     languageTrigger.textContent = currentLang.toUpperCase();
     languageTrigger.setAttribute('aria-label', ui.language);
     for (const button of options.children) button.classList.toggle('active', button.dataset.lang === currentLang);
     byId('subtitle').textContent = text.subtitle;
     byId('pool').textContent = text.prizesTitle;
     byId('rules').textContent = text.rulesTitle;
+    byId('poolTitle').textContent = text.prizesTitle;
+    byId('dropsNote').textContent = text.prizesNote;
+    byId('dropsList').replaceChildren(...text.prizesList.map(name => {
+        const item = document.createElement('li');
+        item.textContent = name;
+        return item;
+    }));
+    contentNames.forEach((name, index) => { name.textContent = localText(contentPrizes[index]); });
     byId('paceInfoBtn').setAttribute('aria-label', ui.info);
     byId('paceInfo').textContent = text.dropPaceInfo;
     Array.from(track.children).forEach((cell,index) => {
