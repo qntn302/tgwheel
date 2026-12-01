@@ -13,7 +13,7 @@ const prizesConfig = [
 const translations = {
     ru: {
         title: ["Дело", "случая"],
-        subtitle: "Ежедневный спин за звуками,\nскидками и доступом в приват.",
+        subtitle: "Звуки, скидки и доступ\nв приват каждый день.",
         dropPaceLow: "Низкий", dropPaceStable: "Стабильный", dropPaceHigh: "Высокий", dropPacePeak: "Пиковый",
         dropPaceInfo: "Команда /wheel или успешный спин засчитывают день.\n\nСерия повышает удачу. Пропуски и выигрыши снижают её.",
         prizesTitle: "Список призов",
