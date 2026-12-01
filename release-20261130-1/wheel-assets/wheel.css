@@ -101,7 +101,7 @@ h1{width:max-content;margin:.2em 0 .18em -.026em;font-size:clamp(70px,min(6.45vw
 .period{color:#fff;gap:.55em;font-size:clamp(13px,1.14vw,22px);letter-spacing:-.035em;font-variant-numeric:tabular-nums}
 .clock{width:1.14em;height:1.14em;border:1px solid;border-radius:50%;position:relative}
 .clock:after{content:"";position:absolute;left:46%;top:16%;height:35%;width:27%;border-left:1px solid;border-bottom:1px solid;transform:skewY(22deg)}
-.reel-row{grid-area:reel;position:relative;height:var(--card-height);color:#fff}
+.reel-row{grid-area:reel;position:relative;min-height:var(--card-height);color:#fff}
 .roulette-container{
     position:absolute;
     inset:-3% 7.75%;
@@ -136,8 +136,10 @@ footer{border-top:1px solid #fff5;display:flex;align-items:center;justify-conten
 footer button{min-height:44px;padding-top:.9em;font-size:clamp(15px,1.32vw,25px);letter-spacing:-.04em}
 footer button{text-shadow:0 1px 4px #24261770}
 footer button:after{content:'→';margin-left:.8em;font-weight:300}
-#result{position:absolute;inset:-3% var(--inset);display:flex;gap:3%;align-items:center;justify-content:center;padding:1em 4%;background-color:#282b23a8;animation:appear .3s ease;overflow:auto}
-#result img{width:min(24%,160px);max-height:90%;object-fit:contain}#result div{max-width:46ch}#result h2{margin:.16em 0;font-size:clamp(19px,2.3vw,38px);letter-spacing:-.06em;font-weight:500}#result p,#result a{font-size:clamp(12px,1.05vw,18px);line-height:1.32}#result a{display:inline-block;padding:.5em 0}
+#result{min-height:var(--card-height);margin-inline:var(--inset);display:flex;gap:3%;align-items:center;justify-content:center;padding:1em 4%;background-color:#282b23a8;animation:appear .3s ease;overflow-wrap:anywhere}
+#result img{width:min(24%,calc(var(--card-height) * .75),160px);flex:none;object-fit:contain}
+#result div{min-width:0;max-width:46ch}
+#result h2{margin:.16em 0;font-size:clamp(19px,2.3vw,38px);letter-spacing:-.06em;font-weight:500}#result p,#result a{font-size:clamp(12px,1.05vw,18px);line-height:1.32}#result a{display:inline-block;padding:.5em 0}
 #rewardHint{margin-top:.35em}
 [data-state=landed] .roulette-container,[data-state=landed] .reel-row:before{visibility:hidden}
 @keyframes appear{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
@@ -159,7 +161,7 @@ footer button:after{content:'→';margin-left:.8em;font-weight:300}
  .roulette-cell img{width:82%}.roulette-cell-name{line-height:1.05}.roulette-cell-kind{font-size:clamp(8px,1.65vw,12px);letter-spacing:.21em}
  #spinBtn{width:53vw;min-width:182px;height:clamp(44px,min(10.55vw,var(--canvas-height) * .08),72px);font-size:clamp(19px,4.4vw,29px)}
  footer button{font-size:clamp(14px,3.35vw,22px)}
- #result{inset:-4% 4%;padding:8px 12px}#result img{width:19%}#result a{padding:.2em 0}
+ #result{margin-inline:4%;padding:8px 12px}#result img{width:min(19%,calc(var(--card-height) * .75))}#result a{padding:.2em 0}
 }
 @media(max-width:600px){
  .canvas{
@@ -189,7 +191,9 @@ footer button:after{content:'→';margin-left:.8em;font-weight:300}
 body{position:relative;isolation:isolate}
 .wheel-backdrop{position:absolute;inset:0;z-index:-1;overflow:hidden;background:inherit;pointer-events:none}
 .wheel-backdrop:before{content:"";position:absolute;inset:0;background:inherit;transition:transform 400ms cubic-bezier(.22,.65,.3,1),filter 300ms ease-out}
-html{overflow-x:clip}body{overflow-x:clip}
+html{overflow-x:clip;scrollbar-width:none}
+html::-webkit-scrollbar{display:none}
+body{overflow-x:clip}
 body[data-wheel=spinning] .wheel-backdrop:before{transform:scale(1.05);transition:transform var(--roll-duration) cubic-bezier(.32,.08,.36,1)}
 body[data-wheel=landed] .wheel-backdrop:before{filter:blur(10px);transition:transform 400ms cubic-bezier(.22,.65,.3,1),filter 250ms ease-out}
 #subtitle,.eyebrow,#dropPaceText,#prizeName,#prizeDesc,#rewardHint,#contentLink,#prizeRarityBadge{transform-origin:left center}
