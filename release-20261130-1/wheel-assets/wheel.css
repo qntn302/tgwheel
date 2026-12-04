@@ -79,7 +79,7 @@ main h1:focus{outline:none}
 .section-card p{font-size:.85rem;line-height:1.4}
 .language-switcher{position:relative;margin-left:auto;color:white}
 .lang-trigger,.lang-btn{min-height:44px;padding:0 6px}
-.lang-trigger{color:#fff;-webkit-text-fill-color:#fff;font-weight:550;background:radial-gradient(ellipse at center,#ffffff0e,#fff0 88%);text-shadow:0 1px 2px #28261c40}
+.lang-trigger{color:#fff;-webkit-text-fill-color:#fff;font-weight:350;background:radial-gradient(ellipse at center,#ffffff0e,#fff0 88%);text-shadow:0 1px 2px #28261c40}
 .lang-trigger:after{content:"";display:inline-block;width:.47em;height:.47em;border:solid currentColor;border-width:0 1px 1px 0;transform:translateY(-.23em) rotate(45deg);margin-left:.65em}
 #languageOptions,#paceInfo{position:absolute;z-index:4;background:#ede9dfef;color:#24231c;border-radius:12px;box-shadow:0 4px 16px #0002}
 #languageOptions{right:0;padding:0 10px}
