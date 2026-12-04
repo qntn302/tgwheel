@@ -174,7 +174,6 @@ footer button:after{content:'→';margin-left:.8em;font-weight:300}
  }
  header{font-size:clamp(13px,2.95vw,19px)}
  .brand{font-size:1.47em}
- .language-switcher{color:inherit}
  footer button{padding-top:0}
  #subtitle{font-weight:350;margin-top:clamp(.65em,calc((var(--available-height) - 450px) * .06),1.15em)}
 }
