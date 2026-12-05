@@ -190,7 +190,7 @@ footer button:after{content:'→';margin-left:.8em;font-weight:300}
 body{position:relative;isolation:isolate}
 .wheel-backdrop{position:absolute;inset:0;z-index:-1;overflow:hidden;background:inherit;pointer-events:none}
 .wheel-backdrop:before{content:"";position:absolute;inset:0;background:inherit;transition:transform 400ms cubic-bezier(.22,.65,.3,1),filter 300ms ease-out}
-html{overflow-x:clip;scrollbar-width:none}
+html{overflow-x:clip;scrollbar-width:none;touch-action:pan-x pan-y}
 html::-webkit-scrollbar{display:none}
 body{overflow-x:clip}
 body[data-wheel=spinning] .wheel-backdrop:before{transform:scale(1.05);transition:transform var(--roll-duration) cubic-bezier(.32,.08,.36,1)}
