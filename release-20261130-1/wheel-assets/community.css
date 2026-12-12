@@ -1,0 +1,161 @@
+/* Hallmark | app | custom 301secrets | Inter V over the Wheel landscape */
+/* Keep the ridge open between the identity and the lower reading area. */
+:root {
+    --community-paper: #e9e1d4;
+    --community-light: #fff9f2;
+    --community-soft: #e2dfd4;
+    --community-rule: #e9e4d95c;
+    --community-ink: #171910;
+    --community-shadow: #15190cee;
+    --community-tint: #e9e1d4b8;
+    --community-accent: #9e2255;
+    --community-button: linear-gradient(110deg,#e8e2d6,#ded7c9 48%,#edb8c7 70%,#f2609a);
+}
+#communityView {
+    width: min(1120px, calc(100% - var(--inset) * 2));
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding-block: clamp(8px,2vh,24px) clamp(16px,3vh,36px);
+    color: var(--community-ink);
+    letter-spacing: -.035em;
+}
+#communityView::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(115deg,var(--community-tint),transparent 54%);
+    pointer-events: none;
+}
+.membership {
+    order: -1;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 48px;
+    font-weight: 550;
+    font-size: clamp(13px,1.1vw,16px);
+    letter-spacing: -.025em;
+}
+#membershipTime {font-size: .92em; font-weight: 420; font-variant-numeric: tabular-nums; margin-top: 4px}
+#membershipTime:empty {display: none}
+[data-membership="member"] #membershipStatus {color: var(--community-accent)}
+#membershipRefresh {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    flex: none;
+    border-radius: 50%;
+    background: var(--community-tint);
+}
+#communityView svg {width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round}
+#membershipRefresh[aria-disabled=true] {opacity: .6; cursor: progress}
+#membershipRefresh:hover {background: var(--community-paper)}
+#membershipRefresh:active, #communityJoin:active {transform: scale(.97)}
+#communityView h1, .community-base h2 {
+    min-width: 0;
+    width: 86%;
+    transform: scaleX(1.15);
+    transform-origin: left center;
+    overflow-wrap: break-word;
+    text-wrap: balance;
+    line-height: 1;
+    font-weight: 500;
+    letter-spacing: -.07em;
+}
+#communityView h1 {
+    font-size: clamp(36px,11.8vw,94px);
+    margin: clamp(12px,3vh,36px) 0 0 -.035em;
+}
+#communityView[data-membership=visitor] h1 {font-size: clamp(38px,13vw,110px)}
+#communityIntro {
+    font-size: clamp(16px,1.6vw,24px);
+    line-height: 1.23;
+    font-weight: 390;
+    max-width: min(80%,30ch);
+    overflow-wrap: anywhere;
+    margin: .8em 0 clamp(64px,11vh,160px);
+    text-wrap: balance;
+}
+[data-membership=member] #communityIntro {font-size: clamp(21px,2.4vw,36px); letter-spacing: -.055em}
+.community-base {
+    position: relative;
+    margin-top: auto;
+    width: 100%;
+    color: var(--community-light);
+}
+.community-base::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -96px -2300px -320px;
+    pointer-events: none;
+    background: linear-gradient(transparent, var(--community-shadow) 116px);
+}
+.community-base h2 {font-size: clamp(26px,6.6vw,44px); letter-spacing: -.055em}
+.community-base p {font-size: clamp(15px,1.3vw,19px); line-height: 1.3; color: var(--community-soft); margin-top: 12px; max-width: 32ch}
+.community-base ul {list-style: none; margin: clamp(16px,3vh,32px) 0 0; padding: 0}
+.community-base li {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    border-top: 1px solid var(--community-rule);
+    padding-block: clamp(12px,1.6vh,20px);
+    font-size: clamp(16px,1.6vw,22px);
+    letter-spacing: -.04em;
+}
+.community-base small {font-size: clamp(12px,1vw,15px); letter-spacing: -.01em; color: var(--community-soft); flex: none}
+#communityJoin {
+    margin-top: 16px;
+    padding: 0 20px;
+    min-height: clamp(50px,6vh,68px);
+    width: min(100%,360px);
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    font-size: clamp(17px,1.6vw,23px);
+    letter-spacing: -.05em;
+    text-decoration: none;
+    color: var(--community-ink);
+    background: var(--community-button);
+    border-radius: 99px;
+}
+#communityJoin span {transform: scaleX(1.12); transform-origin: left}
+#communityJoin:focus-visible {outline-color: var(--community-light)}
+#communityJoin:hover {background: var(--community-paper)}
+@media (max-width: 819px) {
+    #communityView[data-membership=visitor] h1 {
+        align-self: center;
+        transform-origin: center;
+        text-align: center;
+        font-size: 14.8vw;
+    }
+    [data-membership=visitor] #communityIntro {
+        align-self: center;
+        text-align: center;
+        max-width: min(94%, 28ch);
+    }
+    .visitor-space ul {display: flex; gap: 20px; border-top: 1px solid var(--community-rule)}
+    .visitor-space li {display: block; border: 0; padding-bottom: 4px; flex: 1}
+    .visitor-space li:first-child {flex: 1.8}
+    .visitor-space small {display: block; margin-top: 4px}
+    #communityJoin {margin-inline: auto}
+}
+@media (min-width: 820px) {
+    .community-base {display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); column-gap: 8%; grid-template-rows: auto 1fr}
+    .community-base ul {margin: 0; grid-column: 2; grid-row: 1 / 4}
+    .visitor-space ul {grid-column: 1; grid-row: 3}
+    .visitor-space p {margin-bottom: 24px}
+    #communityJoin {grid-column: 2; grid-row: 1 / 4; align-self: center; justify-self: end; margin: 0}
+}
+@media (max-width: 700px) {
+    #communityView::before {background: linear-gradient(165deg, transparent 4%, var(--community-tint) 25%, transparent 46%)}
+    #communityView:not([data-membership=visitor]) h1:lang(ru) {font-size: 11.6vw}
+    #communityView[data-membership=visitor]::before {
+        background: linear-gradient(175deg, transparent, var(--community-tint) 30%, var(--community-tint) 37%, transparent 52%);
+    }
+}

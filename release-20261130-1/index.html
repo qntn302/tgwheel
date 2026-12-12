@@ -7,6 +7,8 @@
 <link rel="stylesheet" href="wheel-assets/wheel.css?v=20261205-1">
 <script defer src="wheel-assets/telegram-web-app.js?v=20261212-1"></script>
 <script defer src="wheel-assets/wheel.js?v=20261201-3"></script>
+<link rel="stylesheet" href="wheel-assets/community.css?v=20261213-1">
+<script defer src="wheel-assets/community.js?v=20261213-1"></script>
 </head>
 <body><div class="wheel-backdrop" aria-hidden="true"></div><div class="canvas">
 <div class="arc" aria-hidden="true"></div><div class="cross" aria-hidden="true"></div>
@@ -41,10 +43,38 @@
 </main>
 <main id="communityView" class="section-view" aria-labelledby="communityTitle" hidden>
     <h1 id="communityTitle" tabindex="-1" data-i18n="navCommunity">Community</h1>
-    <ul class="section-list community-list">
-        <li><a href="https://t.me/quanteenhub301" target="_blank" rel="noopener noreferrer">301secrets <span aria-hidden="true">↗</span></a></li>
-        <li><a href="https://t.me/quanteen" target="_blank" rel="noopener noreferrer">Quanteen <span aria-hidden="true">↗</span></a></li>
-    </ul>
+    <div class="membership">
+        <div role="status" aria-atomic="true">
+            <p id="membershipStatus"></p>
+            <p id="membershipTime"></p>
+        </div>
+        <button type="button" id="membershipRefresh">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v6h-6M20 11a8 8 0 1 0-2 6.5"/></svg>
+        </button>
+    </div>
+    <p id="communityIntro" dir="auto"></p>
+    <section class="community-base member-space" hidden>
+        <h2 data-community="activity"></h2>
+        <p data-community="activityHint"></p>
+        <ul>
+            <li data-community="leaders"></li>
+            <li data-community="placements"></li>
+            <li data-community="opportunities"></li>
+            <li data-community="challenges"></li>
+        </ul>
+    </section>
+    <section class="community-base visitor-space" hidden>
+        <h2 data-community="inside"></h2>
+        <p data-community="materials"></p>
+        <ul>
+            <li data-community="results"></li>
+            <li data-community="feedback"></li>
+        </ul>
+        <a id="communityJoin" href="https://t.me/quanteenhub301/3" target="_blank" rel="noopener noreferrer">
+            <span data-community="join"></span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+        </a>
+    </section>
 </main>
 </div>
 <nav class="bottom-nav" aria-label="Main navigation">
