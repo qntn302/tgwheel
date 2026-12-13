@@ -6,7 +6,8 @@
         en: {
             member: 'MEMBER — Active', visitor: 'VISITOR — No access',
             checking: 'Checking membership...', error: 'Unable to verify membership',
-            retry: 'Try again or reopen the Mini App in Telegram.',
+            unavailable: 'Membership verification is unavailable. Your access status is unknown.',
+            session: 'Open the Mini App again from the bot menu to refresh your Telegram session.',
             refresh: 'Refresh membership', last: 'Last checked',
             hello: 'Welcome', activity: 'Your Activity', activityHint: 'Your activity will appear here.',
             leaders: 'Leaderboard', placements: 'Placements', opportunities: 'Opportunities',
@@ -18,7 +19,8 @@
         ru: {
             member: 'Участник — Доступ активен', visitor: 'Гость — Нет доступа',
             checking: 'Проверка статуса...', error: 'Не удалось проверить статус',
-            retry: 'Попробуй ещё раз или заново открой приложение в Telegram.',
+            unavailable: 'Проверка членства недоступна. Статус доступа пока неизвестен.',
+            session: 'Открой приложение заново через меню бота, чтобы обновить сессию Telegram.',
             refresh: 'Обновить статус', last: 'Последняя проверка',
             hello: 'Привет', activity: 'Твоя активность', activityHint: 'Здесь появится твоя активность.',
             leaders: 'Рейтинг участников', placements: 'Плейсменты', opportunities: 'Возможности',
@@ -29,6 +31,7 @@
         }
     };
     let state = 'checking';
+    let errorMessage = 'unavailable';
     let lastCheck;
     let name = '';
     let request = 0;
@@ -46,7 +49,7 @@
         byId('communityTitle').textContent = state === 'visitor' ? '301secrets' : copy[currentLang].navCommunity;
         byId('communityIntro').textContent = {
             member: name ? ui.hello + ', ' + name + '!' : ui.hello + '!',
-            visitor: ui.intro, checking: '', error: ui.retry
+            visitor: ui.intro, checking: '', error: ui[errorMessage]
         }[state];
         view.querySelector('.member-space').hidden = state !== 'member';
         view.querySelector('.visitor-space').hidden = state !== 'visitor';
@@ -63,12 +66,16 @@
     async function check() {
         const id = ++request;
         state = 'checking';
+        errorMessage = 'unavailable';
         name = '';
         render();
         try {
             const data = webApp?.initData && await sendWheelRequest(webApp, WHEEL_API_URL, {action:'community'});
             if (id !== request) return;
-            if (!['member', 'visitor'].includes(data?.membership) || !Number.isSafeInteger(data.checkedAt)
+            if (!webApp?.initData || data === null) {
+                state = 'error';
+                errorMessage = 'session';
+            } else if (!['member', 'visitor'].includes(data?.membership) || !Number.isSafeInteger(data.checkedAt)
                 || data.checkedAt <= 0 || data.checkedAt > 8640000000000) {
                 state = 'error';
             } else {
