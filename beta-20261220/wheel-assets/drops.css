@@ -1,0 +1,465 @@
+/* Hallmark · shape: app screen · redesign: full · theme: Wheel · signature: next reward on the record */
+:root {
+    --drops-ink: #171913;
+    --drops-paper: #fffbf2;
+    --drops-linen: #ede6d9;
+    --drops-muted: #e2dfd3;
+    --drops-line: #fff8df45;
+    --drops-glass: #22291cce;
+    --drops-shade: #1c2318;
+    --drops-edge: #fffbea66;
+    --drops-groove: #fffbea24;
+    --drops-vinyl: #252921;
+    --drops-rose: #fe91b7;
+    --drops-petal: #ffe5eb;
+    --drops-glint: #f9f4e521;
+    --drops-shadow: #0e100f5c;
+}
+.drops-view {
+    --pad: clamp(20px, 2.5vw, 36px);
+    width: min(1120px, calc(100% - var(--inset) * 2));
+    min-width: 0;
+    margin-inline: auto;
+    align-self: start;
+    color: var(--drops-paper);
+    padding-block: clamp(32px, 5vh, 68px) 28px;
+    animation: appear .24s ease both;
+}
+.wheel-view.wheel-offstage {
+    position: absolute;
+    grid-area: 2 / 1 / 3 / 2;
+    inset: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+body[data-view="dropsView"] .wheel-backdrop {position:fixed}
+body[data-view="dropsView"] .wheel-backdrop::before {transform:none;filter:none}
+body[data-view="dropsView"] .cross {display:none}
+body[data-view="dropsView"] header {
+    width: min(1120px, calc(100% - var(--inset) * 2));
+    margin-inline: auto;
+}
+body[data-view="dropsView"] .arc {top:8%;left:44%;opacity:.65}
+.drops-intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    row-gap: clamp(24px, 4vh, 56px);
+    color: var(--drops-ink);
+    position: relative;
+    margin-bottom: clamp(32px, 5vh, 64px);
+}
+.drops-view #dropsTitle {
+    width: fit-content;
+    font-size: clamp(65px, 7.8vw, 116px);
+    transform: scaleX(1.2);
+    letter-spacing: -.078em;
+    font-weight: 500;
+    line-height: .96;
+    margin: 0 0 0 -.03em;
+}
+.roadmap-summary {
+    display: flex;
+    align-items: center;
+    gap: clamp(24px, 2.5vw, 40px);
+    grid-column: 1;
+    width: fit-content;
+    position: relative;
+}
+.roadmap-summary::before {
+    content: "";
+    position: absolute;
+    inset: -95% -42%;
+    background: radial-gradient(ellipse 48% 49% at center, var(--drops-linen) 18%, transparent 100%);
+    z-index: -1;
+}
+#roadmapCount {
+    display: flex;
+    align-items: baseline;
+    gap: .4em;
+    white-space: nowrap;
+    font-size: clamp(17px, 1.6vw, 23px);
+    letter-spacing: -.045em;
+    line-height: 1;
+}
+#roadmapCount strong {
+    font-size: clamp(44px, 4.4vw, 66px);
+    letter-spacing: -.07em;
+    font-weight: 540;
+    font-variant-numeric: tabular-nums;
+    transform: scaleX(1.08);
+}
+.next-drop {
+    display: grid;
+    gap: 4px;
+    padding-inline-start: clamp(24px, 2.5vw, 40px);
+    border-inline-start: 1px solid color-mix(in srgb, var(--drops-ink) 35%, transparent);
+}
+.next-distance {font-size:clamp(14px,1.1vw,17px);letter-spacing:-.02em}
+.next-name {font-size:clamp(18px,1.65vw,24px);font-weight:550;letter-spacing:-.045em;line-height:1.08}
+#dropArtwork {
+    position: relative;
+    grid-area: 1 / 2 / 3 / 3;
+    width: clamp(178px, min(18vw, 29vh), 272px);
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    isolation: isolate;
+    border-radius: 50%;
+    margin-inline-end: clamp(24px, 5vw, 85px);
+    background:
+        repeating-radial-gradient(circle, transparent 0 2px, var(--drops-groove) 2.5px, transparent 3.25px),
+        conic-gradient(from 25deg, var(--drops-vinyl), var(--drops-glint) 14%, var(--drops-vinyl) 27% 49%, var(--drops-glint) 63%, var(--drops-vinyl) 79%),
+        var(--drops-vinyl);
+    box-shadow: inset 0 0 0 2px var(--drops-vinyl), 0 0 0 1px var(--drops-edge), 0 16px 30px var(--drops-shadow);
+}
+#dropArtwork::before, #dropArtwork::after {
+    content: "";
+    position: absolute;
+    border-radius: inherit;
+    pointer-events: none;
+}
+#dropArtwork::before {
+    inset: 22%;
+    background: linear-gradient(135deg, var(--drops-linen), var(--drops-petal) 60%, var(--drops-rose));
+    box-shadow: 0 0 0 4px var(--drops-vinyl), 0 0 0 5px var(--drops-line);
+}
+#dropArtwork::after {inset:-8%;border:1px solid var(--drops-edge)}
+#dropArtwork img {
+    width: 43%;
+    height: 43%;
+    object-fit: contain;
+    position: relative;
+    filter: drop-shadow(0 4px 4px var(--drops-shadow));
+}
+.drops-roadmap {
+    position: relative;
+    padding: 16px var(--pad) 16px;
+    border-radius: clamp(20px, 2vw, 30px);
+    background: linear-gradient(120deg, var(--drops-glint), transparent 58%), var(--drops-glass);
+    border: 1px solid var(--drops-line);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+}
+.drops-heading {
+    display: flex;
+    align-items: center;
+    gap: clamp(12px, 1.7vw, 24px);
+}
+.drops-heading h2 {
+    margin: 0;
+    font-weight: 500;
+    font-size: clamp(24px, 2.35vw, 34px);
+    line-height: 1.15;
+    letter-spacing: -.055em;
+    min-width: 0;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+    transform: scaleX(1.08);
+    transform-origin: left center;
+    margin-inline-end: .6em;
+}
+#roadmapCycle, #historyCount {
+    font-size: clamp(13px, 1.1vw, 16px);
+    font-weight: 400;
+    color: var(--drops-muted);
+    letter-spacing: -.025em;
+    white-space: nowrap;
+}
+.roadmap-controls {display:flex;margin-inline-start:auto;gap:4px}
+.roadmap-arrow, #roadmapDetailClose {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 24px;
+    transition: background .16s ease, opacity .16s ease;
+}
+.roadmap-arrow::before {
+    content: "";
+    width: 9px;
+    height: 9px;
+    border: solid currentColor;
+    border-width: 1.5px 1.5px 0 0;
+    transform: translateX(-2px) rotate(45deg);
+}
+#roadmapPrevious::before {transform:translateX(2px) rotate(-135deg)}
+.roadmap-arrow::after {position:absolute;content:"";inset:3px;border:1px solid var(--drops-edge);border-radius:50%}
+.roadmap-arrow:disabled {opacity:.33}
+.roadmap-scroll {
+    position: relative;
+    overflow-x: auto;
+    scrollbar-width: none;
+    container-type: inline-size;
+    scroll-snap-type: x proximity;
+    overscroll-behavior-x: contain;
+    margin-block: 16px 8px;
+}
+.roadmap-scroll.is-wheeling {scroll-snap-type:none}
+.roadmap-scroll::-webkit-scrollbar {display:none}
+.roadmap-track {
+    --marker-height: 56px;
+    --number-height: 28px;
+    --step: calc(100cqw / 12);
+    position: relative;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: var(--step);
+    width: max-content;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+    isolation: isolate;
+}
+@container (max-width: 760px) { .roadmap-track {--step:calc(100cqw / 10)} }
+@container (max-width: 540px) { .roadmap-track {--step:calc(100cqw / 8)} }
+@container (max-width: 400px) { .roadmap-track {--step:calc(100cqw / 7)} }
+@container (max-width: 310px) { .roadmap-track {--step:calc(100cqw / 6)} }
+@container (max-width: 263px) { .roadmap-track {--step:calc(100cqw / 5)} }
+.roadmap-track li {scroll-snap-align:start}
+.roadmap-track::before {
+    content: "";
+    position: absolute;
+    top: calc(var(--marker-height) / 2);
+    inset-inline: calc(var(--step) / 2);
+    height: 2px;
+    background: linear-gradient(to right, var(--drops-linen) var(--progress), var(--drops-line) var(--progress));
+    z-index: -1;
+}
+.roadmap-track li, .roadmap-milestone {
+    display: grid;
+    grid-template-rows: var(--marker-height) var(--number-height);
+    justify-items: center;
+    align-items: center;
+}
+.roadmap-number {
+    grid-area: 2 / 1;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    color: var(--drops-muted);
+}
+.roadmap-mark {
+    grid-area: 1 / 1;
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--drops-linen);
+}
+.roadmap-track [data-state="passed"] > .roadmap-mark {width:23px;height:23px}
+.roadmap-track [data-state="passed"] > .roadmap-mark::before,
+.roadmap-milestone[data-status="claimed"] .roadmap-mark::after {
+    content: "";
+    width: 9px;
+    height: 5px;
+    border: solid var(--drops-ink);
+    border-width: 0 0 1.6px 1.6px;
+    transform: translateY(-1px) rotate(-45deg);
+}
+.roadmap-track [data-state="current"] > .roadmap-mark {
+    width: 18px;
+    height: 18px;
+    background: var(--drops-paper);
+    box-shadow: 0 0 0 4px var(--drops-rose);
+}
+.roadmap-track [data-state="current"] .roadmap-number {
+    color: var(--drops-ink);
+    font-weight: 600;
+    background: var(--drops-rose);
+    padding: 4px 8px;
+    border-radius: 20px;
+}
+.roadmap-milestone {
+    grid-row: 1 / -1;
+    width: 100%;
+    border-radius: 12px;
+}
+.roadmap-milestone .roadmap-mark {
+    width: 44px;
+    height: 44px;
+    background: var(--drops-linen);
+    transition: transform .18s ease, box-shadow .18s ease;
+}
+.roadmap-milestone img {width:75%;height:75%;object-fit:contain}
+.roadmap-milestone[data-status="claimed"] .roadmap-mark::before {
+    content: "";
+    position: absolute;
+    right: -2px;
+    bottom: -1px;
+    width: 17px;
+    height: 17px;
+    background: var(--drops-paper);
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px var(--drops-shade);
+}
+.roadmap-milestone[data-status="claimed"] .roadmap-mark::after {
+    position: absolute;
+    bottom: 4px;
+    right: 2px;
+    width: 7px;
+    height: 4px;
+}
+.roadmap-milestone[data-status="available"] .roadmap-mark,
+.roadmap-track [data-state="current"] .roadmap-milestone .roadmap-mark {
+    background: var(--drops-petal);
+    box-shadow: 0 0 0 3px var(--drops-rose);
+}
+.roadmap-milestone[aria-expanded="true"] .roadmap-mark {box-shadow:0 0 0 3px var(--drops-paper)}
+.roadmap-detail, .roadmap-rewards li, #dropHistory li {
+    display: grid;
+    grid-template-columns: 52px minmax(0,1fr) auto;
+    align-items: center;
+    gap: clamp(12px, 1.6vw, 24px);
+}
+.roadmap-detail {grid-template-columns:minmax(0,1fr) auto;border-top:1px solid var(--drops-line);padding-block:8px}
+.roadmap-detail p {display:flex;align-items:baseline;gap:4px 16px;flex-wrap:wrap}
+.roadmap-rewards, #dropHistory {padding:0;margin:0;list-style:none}
+.roadmap-rewards {margin-top:16px}
+.roadmap-rewards li {border-top:1px solid var(--drops-line);padding-block:16px 4px}
+.roadmap-rewards img, #dropHistory img {width:100%;height:52px;object-fit:contain}
+.reward-name {
+    display: block;
+    font-size: clamp(16px,1.4vw,20px);
+    line-height: 1.2;
+    font-weight: 500;
+    letter-spacing: -.032em;
+    overflow-wrap: anywhere;
+}
+.reward-meta, .history-meta, .history-date, .drops-empty, .roadmap-note {
+    font-size: clamp(13px,1.05vw,16px);
+    font-weight: 380;
+    color: var(--drops-muted);
+    line-height: 1.4;
+    letter-spacing: -.015em;
+}
+.reward-meta, .history-meta {margin-top:4px}
+.drops-button {
+    height: 46px;
+    min-width: 130px;
+    padding-inline: 24px;
+    border-radius: 99px;
+    color: var(--drops-ink);
+    font-size: 16px;
+    font-weight: 500;
+    letter-spacing: -.03em;
+    background: linear-gradient(110deg,var(--drops-linen),var(--drops-petal) 60%,var(--drops-rose));
+    transition: filter .16s ease, transform .16s ease;
+}
+.drops-button[aria-disabled="true"],.drops-button:disabled {opacity:.7}
+.drops-button:active {transform:scale(.98)}
+.drops-view :focus-visible {outline:2px solid var(--drops-paper);outline-offset:3px}
+.drops-view .roadmap-milestone:focus-visible {outline-offset:-2px}
+.roadmap-archive {margin-block-start:18px}
+.roadmap-archive h3 {margin:0;font-size:16px;font-weight:450}
+.roadmap-archive .roadmap-rewards {margin-top:12px}
+.drops-feedback {color:var(--drops-ink);font-size:16px;max-width:36ch;line-height:1.5;margin-bottom:12px}
+#roadmapFeedback {margin:12px 0 0;color:var(--drops-petal)}
+.drops-history {
+    position: relative;
+    isolation: isolate;
+    margin-top: clamp(36px, 5vh, 64px);
+}
+.drops-history::before {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    inset: -135px -65vw calc(-1 * var(--canvas-height));
+    background: linear-gradient(transparent, var(--drops-glass) 144px, var(--drops-shade) 760px);
+    z-index: -1;
+}
+.drops-roadmap {z-index:1}
+.drops-history .drops-heading {margin-bottom:16px}
+#dropHistory li {padding-block:12px;border-top:1px solid var(--drops-line)}
+#dropHistory img {height:43px}
+.history-date {font-variant-numeric:tabular-nums}
+.history-category {border-inline-start:1px solid var(--drops-edge);padding-inline-start:10px;margin-inline-start:10px}
+.drops-empty {padding:16px 0;border-top:1px solid var(--drops-line)}
+#roadmapNote {margin-block-start:20px;position:relative;text-align:center}
+.drops-sr-only {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+@media (hover:hover) {
+    .roadmap-arrow:hover:not(:disabled), #roadmapDetailClose:hover {background:var(--drops-glint)}
+    .roadmap-milestone:hover .roadmap-mark {transform:translateY(-2px)}
+    .drops-button:hover {filter:brightness(1.08)}
+}
+@media (max-width:800px) {
+    .drops-view {--pad:18px}
+    .roadmap-summary {display:grid;gap:16px}
+    .next-drop {padding:0;border:0}
+    .drops-intro {grid-template-columns:minmax(0,1fr) auto}
+    #dropArtwork {width:clamp(125px,25vw,180px);margin-inline-end:2vw}
+
+}
+@media (max-width:600px) {
+    .drops-view {
+        --pad: 15px;
+        padding-top: clamp(16px, 4vh, 36px);
+        width: calc(100% - 2 * var(--inset));
+    }
+    .drops-view #dropsTitle {font-size:clamp(49px,12.5vw,70px)}
+    .drops-intro {row-gap:24px;margin-bottom:28px}
+    .roadmap-summary {gap:16px}
+    #roadmapCount {font-size:16px}
+    #roadmapCount strong {font-size:39px}
+    .next-name {font-size:16px}
+    .next-distance {font-size:13px}
+    #dropArtwork {grid-area:2 / 2;align-self:center;width:clamp(97px,27vw,140px)}
+    .drops-intro h1 {grid-column:1 / -1}
+    .drops-roadmap {margin-inline:-12px;padding-block:12px}
+    .drops-heading {gap:8px}
+    .drops-heading h2 {font-size:20px}
+    .roadmap-controls {gap:0;margin-inline-end:-8px}
+    .roadmap-arrow::after {inset:5px}
+    .roadmap-track {--marker-height:52px}
+    .roadmap-milestone .roadmap-mark {width:36px;height:36px}
+    .roadmap-scroll {margin-block:8px}
+    .roadmap-number {font-size:13px}
+    .roadmap-rewards {margin-top:12px}
+    .roadmap-rewards li, #dropHistory li {grid-template-columns:36px minmax(0,1fr) auto;gap:8px}
+    .roadmap-rewards li {padding-block:12px 4px}
+    .roadmap-rewards img, #dropHistory img {height:38px}
+    .reward-name {font-size:15px}
+    .reward-meta, .history-meta, .history-date, .roadmap-note {font-size:12px}
+    .drops-button {min-width:88px;padding-inline:12px;font-size:14px;height:44px}
+    .drops-history {margin-top:32px}
+    .drops-history .drops-heading {margin-bottom:12px}
+    .drops-history .drops-heading h2 {font-size:24px}
+    #dropHistory li {padding-block:12px}
+    .history-category {margin-inline-start:6px;padding-inline-start:6px}
+}
+@media (max-width:374px) {
+    .drops-roadmap .drops-heading {display:grid;grid-template-columns:minmax(0,1fr) auto;row-gap:4px}
+    .roadmap-controls {grid-column:2;grid-row:1 / 3}
+    .drops-history .drops-heading {flex-wrap:wrap}
+    #roadmapCount {font-size:14px}
+    #dropArtwork {width:90px}
+    .next-name {max-width:145px}
+    .drops-roadmap {--pad:12px}
+    .history-meta {font-size:11.5px}
+}
+@media (prefers-reduced-motion:reduce) {
+    .drops-view * {transition:none!important}
+}
+
+#choicePanel {padding: 20px 0 0; overflow-wrap: anywhere}
+#choicePanel label {display: flex; gap: 12px; align-items: center; padding: 12px 0; cursor: pointer}
+#choicePanel input {flex: none; width: 20px; height: 20px; accent-color: var(--drops-rose)}
+#choicePanel input:focus-visible {outline: 2px solid var(--drops-paper); outline-offset: 3px}
+#choicePanel button {margin-top: 12px}
+#roadmapCycle {white-space: normal; min-width: 0}
+#writeAccess {display: block; margin: 8px auto; text-decoration: underline; font-size: 14px}
+#prizeName, #prizeDesc {overflow-wrap: anywhere}
+@media (max-width: 580px) {
+    .drops-heading {flex-wrap: wrap}
+    #roadmapCycle {order: 3; flex-basis: 100%}
+    .roadmap-rewards .reward-meta:last-child:not(p) {max-width: 82px; text-align: right}
+}
+
+#choicePanel button:disabled, .roadmap-arrow:disabled {cursor: not-allowed; filter: grayscale(1)}
+.lang-trigger {background: var(--drops-glass); border-radius: 20px; padding-inline: 12px}
+#paceInfoBtn {background: radial-gradient(circle, var(--drops-paper) 35%, transparent 36%); color: var(--drops-ink)}
+#writeAccess {color: var(--drops-paper); background: var(--drops-glass); border-radius: 12px; padding: 8px}

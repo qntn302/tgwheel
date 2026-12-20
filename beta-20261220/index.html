@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="wheel-assets/icon_loops.png">
+<meta name="description" content="301secrets Telegram Mini App • Wheel, Drops and Community">
+<title>Wheel of Drops — 301secrets</title>
+<link rel="preload" href="fonts/Inter-V.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="wheel-assets/wheel.css?v=20261217-1">
+<link rel="stylesheet" href="wheel-assets/drops.css?v=20261217-1">
+<script defer src="wheel-assets/telegram-web-app.js?v=20261217-1"></script>
+<script defer src="wheel-assets/drops.js?v=20261217-1"></script>
+<script defer src="wheel-assets/wheel.js?v=20261217-1"></script>
+<link rel="stylesheet" href="wheel-assets/community.css?v=20261217-1">
+<script defer src="wheel-assets/community.js?v=20261217-1"></script>
+</head>
+<body><div class="wheel-backdrop" aria-hidden="true"></div><div class="canvas">
+<div class="arc" aria-hidden="true"></div><div class="cross" aria-hidden="true"></div>
+<header><span class="brand"><b>301</b>secrets</span>
+<div class="language-switcher"><button class="lang-trigger" aria-expanded="false" aria-controls="languageOptions">EN</button>
+<div id="languageOptions" hidden><button class="lang-btn" data-lang="en" lang="en">English</button><button class="lang-btn" data-lang="ru" lang="ru">Русский</button></div></div></header>
+<main id="wheelView" class="wheel-view" aria-labelledby="wheelTitle">
+<div class="wheel-stage">
+<section class="intro"><div class="eyebrow"><span data-i18n="dailyDrop">Daily Drop</span> <span class="daily-separator">—</span> <span id="daily">··</span></div>
+<h1 id="wheelTitle" tabindex="-1">Wheel<br>of Drops</h1><p id="subtitle">A daily spin for sounds,<br>discounts and private access.</p></section>
+<div class="meta"><div id="pace"><span class="eyebrow" data-i18n="dropPace">Drop Pace</span><span id="dropPaceStatus"><span id="dropPaceText">···</span></span>
+<button id="paceInfoBtn" aria-controls="paceInfo" aria-expanded="false">?</button><p hidden id="paceInfo"></p></div>
+<div class="period"><i class="clock" aria-hidden="true"></i><span id="wheelPeriod">00:00 UTC</span></div></div>
+<div class="reel-row"><div class="roulette-container"><div id="rouletteTrack" aria-hidden="true"></div></div>
+<section id="result" hidden tabindex="-1" aria-labelledby="prizeName"><img id="prizeImage" src="wheel-assets/icon_empty.png" alt=""><div><small id="prizeRarityBadge"></small><h2 id="prizeName"></h2><p id="prizeDesc"></p><p id="rewardHint"></p></div></section>
+</div>
+<div class="action"><button id="spinBtn" disabled><span id="spinLabel">Spin</span><i aria-hidden="true">→</i></button><button id="writeAccess" hidden></button><p id="actionNote" role="status" hidden></p></div>
+</div>
+<footer><button id="pool"></button><button id="rules"></button></footer>
+</main>
+<main id="dropsView" class="section-view drops-view" aria-labelledby="dropsTitle" hidden>
+    <div class="drops-intro">
+        <h1 id="dropsTitle" tabindex="-1" data-i18n="navDrops">Drops</h1>
+        <div class="roadmap-summary" id="roadmapSummary" hidden>
+            <p id="roadmapCount" role="meter" aria-labelledby="roadmapTitle" aria-valuemin="0"></p>
+            <div class="next-drop" id="roadmapNext"></div>
+        </div>
+        <div id="dropArtwork" aria-hidden="true" hidden></div>
+    </div>
+    <p id="dropsStatus" class="drops-feedback" role="status" hidden></p>
+    <button id="dropsRetry" type="button" class="drops-button" hidden></button>
+    <section class="drops-roadmap" aria-labelledby="roadmapTitle" hidden>
+        <div id="roadmapPanel" hidden>
+            <div class="drops-heading">
+                <h2 id="roadmapTitle"></h2>
+                <span id="roadmapCycle"></span>
+                <div class="roadmap-controls">
+                    <button class="roadmap-arrow" id="roadmapPrevious" type="button" aria-controls="roadmapScroll"></button>
+                    <button class="roadmap-arrow" id="roadmapForward" type="button" aria-controls="roadmapScroll"></button>
+                </div>
+            </div>
+            <div class="roadmap-timeline">
+                <div class="roadmap-scroll" id="roadmapScroll" tabindex="0" role="region">
+                    <ol class="roadmap-track" id="roadmapTrack"></ol>
+                </div>
+            </div>
+            <div class="roadmap-detail" id="roadmapDetail" hidden>
+                <p id="roadmapDetailText" role="status"></p>
+                <button type="button" id="roadmapDetailClose"><span aria-hidden="true">×</span></button>
+            </div>
+            <ul class="roadmap-rewards" id="roadmapRewards" hidden></ul>
+            <p id="roadmapFeedback" class="roadmap-note" role="status" hidden></p>
+            <div id="choicePanel" hidden></div>
+        </div>
+    </section>
+    <p id="roadmapNote" class="roadmap-note" hidden></p>
+</main>
+<main id="communityView" class="section-view" aria-labelledby="communityTitle" hidden>
+    <h1 id="communityTitle" tabindex="-1" data-i18n="navCommunity">Community</h1>
+    <div class="membership">
+        <div role="status" aria-atomic="true">
+            <p id="membershipStatus"></p>
+            <p id="membershipTime"></p>
+        </div>
+        <button type="button" id="membershipRefresh">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v6h-6M20 11a8 8 0 1 0-2 6.5"/></svg>
+        </button>
+    </div>
+    <p id="communityIntro" dir="auto"></p>
+    <section class="community-base member-space" hidden>
+        <div>
+            <h2 data-community="activity"></h2>
+            <p id="xpTotal"></p>
+            <p id="xpStats"></p>
+            <p data-community="winner"></p>
+            <a id="memberLink" target="_blank" rel="noopener noreferrer" data-community="open"></a>
+        </div>
+        <div>
+            <h2 data-community="leaders"></h2>
+            <p data-community="consent"></p>
+            <button type="button" class="drops-button" id="rankConsent"></button>
+            <ul id="leaderboard"></ul>
+            <button type="button" class="drops-button" id="rankPrev" data-community="prev" hidden></button>
+            <button type="button" class="drops-button" id="rankNext" data-community="next" hidden></button>
+            <p id="rankEmpty" data-community="empty"></p>
+        </div>
+    </section>
+    <section class="community-base visitor-space" hidden>
+        <div>
+            <h2 data-community="inside"></h2>
+            <p id="guestBenefits"></p>
+            <div id="guestStories"></div>
+            <a id="communityResources" target="_blank" rel="noopener noreferrer" data-community="resources"></a>
+        </div>
+        <a id="communityJoin" target="_blank" rel="noopener noreferrer">
+            <span data-community="join"></span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+        </a>
+    </section>
+    <a id="privacyLink" target="_blank" rel="noopener noreferrer"></a>
+</main>
+</div>
+<nav class="bottom-nav" aria-label="Main navigation">
+    <button type="button" aria-controls="wheelView" aria-current="page">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v6m0 6v6M3 12h6m6 0h6"/><circle cx="12" cy="12" r="3"/></svg>
+        <span data-i18n="navWheel">Wheel</span>
+    </button>
+    <button type="button" aria-controls="dropsView">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="8" width="16" height="4" rx="1"/><path d="M5.5 12v7a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-7M12 8v12m0-12H9a2 2 0 1 1 2-2l1 2zm0 0h3a2 2 0 1 0-2-2l-1 2z"/></svg>
+        <span data-i18n="navDrops">Drops</span>
+    </button>
+    <button type="button" aria-controls="communityView">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a7 7 0 0 1-7 7H9l-5 3v-7a7 7 0 0 1 7-10h2a7 7 0 0 1 7 7Z"/><path d="M8.5 11h.01m3.5 0h.01m3.5 0h.01" stroke-width="2.6"/></svg>
+        <span data-i18n="navCommunity">Community</span>
+    </button>
+</nav>
+</body></html>
